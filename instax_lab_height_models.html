@@ -1,76 +1,2221 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instax 시차 실험 도구</title><style>*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#eef0ef;color:#23322f}header{padding:12px 18px;background:#fff;border-bottom:1px solid #d7dfd9;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:1}button{font:inherit;border:1px solid #cbd5ce;border-radius:8px;background:white;padding:9px 14px;cursor:pointer;color:#23322f}button[aria-selected=true]{background:#25664f;color:white;border-color:#25664f}iframe{width:100%;border:0;display:block;height:calc(100vh - 66px)}iframe[hidden]{display:none}</style></head><body><header><strong>INSTAX</strong><button id="s" aria-selected="true">시뮬레이션 · 기본 그림</button><button id="r" aria-selected="false">실제 사진 기록</button></header><iframe id="sim" title="시뮬레이션" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Instax · 시차 프레이밍&lt;/title&gt;&lt;style&gt;
-*{box-sizing:border-box}body{margin:0;background:#eef0ef;color:#23322f;font:15px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:25px 16px 45px}h1{font-size:26px;margin:0 0 6px;letter-spacing:-1px}h2{font-size:16px;margin:0 0 10px}p{line-height:1.6;margin:8px 0;color:#58645f}.panel{background:#fff;border:1px solid #dce1de;border-radius:16px;padding:18px;margin:16px 0}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}label{display:block;font-weight:600}output{float:right;color:#317567;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#317567}select,button,input[type=number]{font:inherit;padding:9px;border:1px solid #cbd4cf;border-radius:8px;background:white;color:inherit}button{cursor:pointer}button.primary{background:#286557;color:white;border-color:#286557}input[type=file]{max-width:100%;margin:9px 0}.views{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.view{text-align:center;min-width:0}.finder,.print{max-width:350px;margin:auto;background:#25332f;border-radius:8px;padding:12px}.print{background:#fff;border:1px solid #d8dedb;box-shadow:0 5px 15px #25332f20;border-radius:3px;padding:12px 12px 42px}canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}canvas:active{cursor:grabbing}.canvasWrap{position:relative}.cross{position:absolute;left:50%;top:50%;width:21px;height:21px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 2px #000}.hint{font-size:12px;color:#66736d}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:8px 0}.swatch{display:inline-block;width:12px;height:12px;border:2px solid;vertical-align:-1px;margin-right:5px}.green{color:#45e3b8}.orange{color:#ffb05e}#map{max-height:340px;object-fit:contain;background:#222a28;border-radius:8px}.mapwrap{max-width:800px;margin:auto}.metric{font-weight:650;color:#317567}small{color:#64716a} @media(max-width:550px){main{padding:16px 10px}.panel{padding:12px}.views{gap:8px}.finder,.print{padding:6px}.print{padding-bottom:25px}.view h2{font-size:13px}.hint{font-size:11px}}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;h1&gt;Instax · 시차 프레이밍&lt;/h1&gt;&lt;p&gt;두 화면 중 어느 쪽이든 드래그하면 다른 쪽이 함께 이동합니다. 아래 전체 이미지에서는 각 프레임을 직접 끌어 구도를 정할 수 있습니다.&lt;/p&gt;&lt;section class=&quot;panel&quot;&gt;&lt;div class=&quot;actions&quot;&gt;&lt;label for=&quot;file&quot;&gt;이미지 불러오기&lt;/label&gt;&lt;input id=&quot;file&quot; type=&quot;file&quot; accept=&quot;image/*&quot;&gt;&lt;button id=&quot;reset&quot;&gt;구도 초기화&lt;/button&gt;&lt;button id=&quot;demo&quot;&gt;예시 이미지&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;controls&quot;&gt;&lt;div&gt;&lt;label&gt;촬영 거리 &lt;output id=&quot;distOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;dist&quot; type=&quot;range&quot; min=&quot;0.3&quot; max=&quot;5&quot; value=&quot;2&quot; step=&quot;0.05&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;가로 광축 간격 &lt;output id=&quot;bxOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;bx&quot; type=&quot;range&quot; min=&quot;-80&quot; max=&quot;80&quot; value=&quot;49&quot; step=&quot;1&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;세로 광축 간격 &lt;output id=&quot;byOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;by&quot; type=&quot;range&quot; min=&quot;-80&quot; max=&quot;80&quot; value=&quot;48&quot; step=&quot;1&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;프레임 크기 &lt;output id=&quot;zoomOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;zoom&quot; type=&quot;range&quot; min=&quot;25&quot; max=&quot;100&quot; value=&quot;100&quot; step=&quot;1&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;가로 시야율 &lt;output id=&quot;covXOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;covX&quot; type=&quot;range&quot; min=&quot;60&quot; max=&quot;110&quot; value=&quot;100&quot; step=&quot;1&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;세로 시야율 &lt;output id=&quot;covYOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;covY&quot; type=&quot;range&quot; min=&quot;60&quot; max=&quot;110&quot; value=&quot;100&quot; step=&quot;1&quot;&gt;&lt;/div&gt;&lt;div&gt;&lt;label for=&quot;orientation&quot;&gt;카메라 방향&lt;/label&gt;&lt;select id=&quot;orientation&quot;&gt;&lt;option value=&quot;0&quot;&gt;세로&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;가로 (시계 방향 회전)&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;가로 (반시계 방향 회전)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;div&gt;&lt;label for=&quot;correction&quot;&gt;광축 보정 가정&lt;/label&gt;&lt;select id=&quot;correction&quot;&gt;&lt;option value=&quot;0&quot;&gt;없음 (평행)&lt;/option&gt;&lt;option value=&quot;0.4&quot;&gt;40cm에서 일치 (예시)&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;1m에서 일치 (예시)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot;&gt;기본 그림: 남성 170cm, 여성 160cm, 같은 거리의 평면에 배치. 프레임 크기 100%에서 60mm 렌즈의 근사 화각을 적용합니다. 업로드 이미지에는 실제 축척 정보가 없으므로 거리별 확대 대신 수동 프레임 크기를 사용합니다.&lt;/p&gt;&lt;/section&gt;
-&lt;section class=&quot;panel&quot;&gt;&lt;div class=&quot;views&quot;&gt;&lt;div class=&quot;view&quot;&gt;&lt;h2&gt;뷰파인더&lt;/h2&gt;&lt;div class=&quot;finder&quot;&gt;&lt;div class=&quot;canvasWrap&quot;&gt;&lt;canvas id=&quot;vf&quot; aria-label=&quot;뷰파인더 화면 드래그&quot;&gt;&lt;/canvas&gt;&lt;span class=&quot;cross&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot;&gt;보이는 장면을 끌어서 구도 조정&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;view&quot;&gt;&lt;h2&gt;실제 인화 결과&lt;/h2&gt;&lt;div class=&quot;print&quot;&gt;&lt;canvas id=&quot;photo&quot; aria-label=&quot;실제 인화 화면 드래그&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot;&gt;원하는 인화 구도로 직접 조정&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;p id=&quot;metrics&quot; class=&quot;metric&quot;&gt;&lt;/p&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;savePhoto&quot;&gt;인화 결과 저장&lt;/button&gt;&lt;button id=&quot;saveVF&quot;&gt;뷰파인더 저장&lt;/button&gt;&lt;button id=&quot;saveBoth&quot; class=&quot;primary&quot;&gt;거리 + 두 화면 한 장으로 저장&lt;/button&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section class=&quot;panel&quot;&gt;&lt;h2&gt;전체 이미지 · 프레임 직접 이동&lt;/h2&gt;&lt;div class=&quot;legend&quot;&gt;&lt;span&gt;&lt;i class=&quot;swatch green&quot;&gt;&lt;/i&gt;뷰파인더&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;swatch orange&quot;&gt;&lt;/i&gt;실제 촬영 영역&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mapwrap&quot;&gt;&lt;canvas id=&quot;map&quot; aria-label=&quot;전체 이미지에서 프레임 드래그&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class=&quot;actions&quot; style=&quot;margin-top:10px&quot;&gt;&lt;label for=&quot;active&quot;&gt;겹친 영역 선택:&lt;/label&gt;&lt;select id=&quot;active&quot;&gt;&lt;option value=&quot;photo&quot;&gt;실제 촬영 영역&lt;/option&gt;&lt;option value=&quot;vf&quot;&gt;뷰파인더 영역&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot;&gt;겹치는 곳에서는 위 선택에 따라 프레임을 잡습니다. 한 프레임을 옮기면 상대 프레임도 시차를 유지하며 이동합니다. 원본 밖은 검게 표시합니다.&lt;/p&gt;&lt;/section&gt;&lt;p class=&quot;hint&quot;&gt;모델: 초점거리 60mm, 인화 영역 46×62mm, 초기 광축 간격 49/48mm는 제품 외형 비례 추정치(실측 아님). 단일 깊이 평면 가정. 시야율 100%는 임시 기본값이며 실측치가 아닙니다. 실제 근접 보정량과 배경의 깊이별 시차는 반영하지 않습니다.&lt;/p&gt;&lt;/main&gt;&lt;script&gt;
-&#x27;use strict&#x27;;const $=id=&gt;document.getElementById(id);const vf=$(&#x27;vf&#x27;),photo=$(&#x27;photo&#x27;),map=$(&#x27;map&#x27;);let src,center={x:0,y:0},g,drag=null;const controls=[&#x27;dist&#x27;,&#x27;bx&#x27;,&#x27;by&#x27;,&#x27;zoom&#x27;,&#x27;orientation&#x27;,&#x27;correction&#x27;,&#x27;covX&#x27;,&#x27;covY&#x27;];
-const SCALE=400;let isDemo=false;
-function demo(){
- const c=document.createElement(&#x27;canvas&#x27;);c.width=2800;c.height=2600;const x=c.getContext(&#x27;2d&#x27;);
- const grad=x.createLinearGradient(0,0,0,2600);grad.addColorStop(0,&#x27;#b4d2db&#x27;);grad.addColorStop(.5,&#x27;#e9e3ca&#x27;);grad.addColorStop(1,&#x27;#a3af85&#x27;);x.fillStyle=grad;x.fillRect(0,0,c.width,c.height);
- function poly(pts,color){x.fillStyle=color;x.beginPath();pts.forEach(([a,b],i)=&gt;i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();}
- function oval(a,b,rx,ry,color){x.fillStyle=color;x.beginPath();x.ellipse(a,b,rx,ry,0,0,Math.PI*2);x.fill();}
- function line(a,b,c,d,color,w){x.strokeStyle=color;x.lineWidth=w;x.lineCap=&#x27;round&#x27;;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();}
- poly([[0,1270],[300,820],[680,1100],[1040,690],[1470,1160],[1880,810],[2300,1130],[2800,740],[2800,1650],[0,1650]],&#x27;#8da99e&#x27;);
- x.fillStyle=&#x27;#b6c19a&#x27;;x.fillRect(0,1390,2800,1210);poly([[1080,1390],[1690,1390],[2350,2600],[360,2600]],&#x27;#d8c7a8&#x27;);
- for(const [a,b,r] of [[270,1080,175],[650,1200,120],[2130,1000,185],[2520,1260,140]]){x.fillStyle=&#x27;#74614b&#x27;;x.fillRect(a-18,b,36,450);oval(a,b,r,r*.9,&#x27;#68876c&#x27;);oval(a-r*.35,b-r*.2,r*.6,r*.6,&#x27;#799778&#x27;);}
- const ground=1640;const people=[{cx:1260,height:170,name:&#x27;남성&#x27;,hair:&#x27;#373c3d&#x27;,skin:&#x27;#d9ac8e&#x27;,top:&#x27;#4b6277&#x27;,pants:&#x27;#39434c&#x27;,female:false},{cx:1540,height:160,name:&#x27;여성&#x27;,hair:&#x27;#54433d&#x27;,skin:&#x27;#e6ba9c&#x27;,top:&#x27;#bf8b79&#x27;,pants:&#x27;#64796f&#x27;,female:true}];
- // All coordinates are normalized to the true standing height, 4 pixels per centimeter.
- for(const p of people){const h=p.height*4;oval(p.cx,ground+4,105,15,&#x27;#b4a589&#x27;);x.save();x.translate(p.cx,ground-h);x.scale(h,h);
- const headW=p.female?.060:.064;const shoulder=p.female?.112:.136;
- if(p.female){oval(0,.123,.075,.122,p.hair);}
- // Legs, shoes and torso; shoe bottoms at exactly y=1.
- for(const s of [-1,1]){poly([[s*.012,.51],[s*.076,.51],[s*.071,.74],[s*.057,.966],[s*.012,.966],[s*.019,.75]],p.pants);oval(s*.043,.982,.046,.018,&#x27;#343e40&#x27;);}
- poly([[-shoulder,.19],[-.058,.157],[.058,.157],[shoulder,.19],[.079,.40],[.073,.55],[-.073,.55],[-.079,.40]],p.top);
- for(const s of [-1,1]){line(s*shoulder*.89,.216,s*.143,.36,p.top,.060);line(s*.143,.36,s*.139,.505,p.skin,.036);oval(s*.139,.516,.023,.033,p.skin);}
- x.fillStyle=p.skin;x.fillRect(-.028,.118,.056,.06);oval(0,.083,headW,.075,p.skin);
- oval(0,.033,headW*1.11,.033,p.hair);if(p.female){oval(-.057,.092,.019,.081,p.hair);oval(.057,.092,.019,.081,p.hair);}else{poly([[-.065,.043],[-.051,.012],[.012,0],[.063,.023],[.062,.058],[.028,.036],[-.018,.052]],p.hair);}
- for(const s of [-1,1])oval(s*.022,.082,.0045,.0045,&#x27;#3e3533&#x27;);line(-.011,.114,.011,.114,&#x27;#a06b5b&#x27;,.003);x.restore();}
- // A scale on the same plane, labeled in centimeters.
- const rx=1740;line(rx,ground,rx,ground-180*4,&#x27;#445b55&#x27;,3);x.font=&#x27;24px system-ui,sans-serif&#x27;;x.fillStyle=&#x27;#344e47&#x27;;x.textAlign=&#x27;left&#x27;;for(let cm=0;cm&lt;=180;cm+=10){let y=ground-cm*4;line(rx,y,rx+(cm%20===0?30:15),y,&#x27;#445b55&#x27;,2);if(cm%20===0)x.fillText(String(cm),rx+38,y+8);}x.fillText(&#x27;cm&#x27;,rx+38,ground-180*4+8);
- x.textAlign=&#x27;center&#x27;;for(const p of people){x.fillStyle=&#x27;#f5f1e6&#x27;;x.fillRect(p.cx-104,ground+20,208,46);x.fillStyle=&#x27;#33483f&#x27;;x.font=&#x27;bold 27px system-ui,sans-serif&#x27;;x.fillText(`${p.name} ${p.height} cm`,p.cx,ground+51);}return c;
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instax 시차 · 화각 실험실</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --surface-2: #f7f9f7;
+  --ink: #1d2b26;
+  --muted: #5d6c66;
+  --line: #dce3de;
+  --line-strong: #c3cfc8;
+  --brand: #1f624c;
+  --brand-hover: #174c3a;
+  --brand-soft: #e7f3ee;
+  --vf: #28c99a;
+  --vf-dark: #158464;
+  --photo: #e68a38;
+  --photo-dark: #b35e17;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 2px 10px rgba(24, 42, 35, 0.05);
+  --shadow-lg: 0 10px 28px rgba(24, 42, 35, 0.12);
 }
-function setSource(s,demoMode=false){src=s;isDemo=demoMode;center={x:s.width/2,y:demoMode?1300:s.height/2};$(&#x27;zoom&#x27;).value=demoMode?100:72;render();}
-function calc(){const d=+$(&#x27;dist&#x27;).value,bx=+$(&#x27;bx&#x27;).value,by=+$(&#x27;by&#x27;).value,z=+$(&#x27;zoom&#x27;).value/100,o=+$(&#x27;orientation&#x27;).value,c=+$(&#x27;correction&#x27;).value;let fx=46,fy=62;let sx=bx,sy=-by;if(o===1){[fx,fy]=[fy,fx];[sx,sy]=[-sy,sx]}if(o===2){[fx,fy]=[fy,fx];[sx,sy]=[sy,-sx]}let w=(isDemo?SCALE*d*fx/60:Math.min(src.width,src.height*fx/fy))*z,h=w*fy/fx;const k=60*(1/(d*1000)-(c?1/(c*1000):0));let dx=k*sx/fx,dy=k*sy/fy;let cx=+$(&#x27;covX&#x27;).value/100,cy=+$(&#x27;covY&#x27;).value/100;if(o)[cx,cy]=[cy,cx];return{w,h,cx,cy,dx,dy,px:dx*w/(isDemo?z:1),py:dy*h/(isDemo?z:1),d,bx,by,z,o};}
-function frame(which){return{x:center.x-(which===&#x27;photo&#x27;?g.px:0),y:center.y-(which===&#x27;photo&#x27;?g.py:0),w:g.w*(which===&#x27;vf&#x27;?g.cx:1),h:g.h*(which===&#x27;vf&#x27;?g.cy:1)};}
-function drawView(c,which){let r=frame(which);const W=Math.round((g.o?620:460)*(which===&#x27;vf&#x27;?g.cx:1)),H=Math.round((g.o?460:620)*(which===&#x27;vf&#x27;?g.cy:1));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}const ctx=c.getContext(&#x27;2d&#x27;);ctx.fillStyle=&#x27;#161a19&#x27;;ctx.fillRect(0,0,W,H);ctx.drawImage(src,(r.w/2-r.x)*W/r.w,(r.h/2-r.y)*H/r.h,src.width*W/r.w,src.height*H/r.h);}
-let mapping;function drawMap(){const W=800,H=Math.max(160,Math.min(340,Math.round(800*src.height/src.width)));map.width=W;map.height=H;let ctx=map.getContext(&#x27;2d&#x27;);ctx.fillStyle=&#x27;#222a28&#x27;;ctx.fillRect(0,0,W,H);const scale=Math.min((W-26)/src.width,(H-26)/src.height);const ox=(W-src.width*scale)/2,oy=(H-src.height*scale)/2;mapping={scale,ox,oy};ctx.drawImage(src,ox,oy,src.width*scale,src.height*scale);for(const [which,color] of [[&#x27;vf&#x27;,&#x27;#45e3b8&#x27;],[&#x27;photo&#x27;,&#x27;#ffb05e&#x27;]]){let r=frame(which),x=ox+(r.x-r.w/2)*scale,y=oy+(r.y-r.h/2)*scale;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.setLineDash(which===&#x27;vf&#x27;?[7,4]:[]);ctx.strokeRect(x,y,r.w*scale,r.h*scale);ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillRect(ox+r.x*scale-3,oy+r.y*scale-3,6,6);ctx.font=&#x27;bold 12px system-ui&#x27;;ctx.fillText(which===&#x27;vf&#x27;?&#x27;VF&#x27;:&#x27;PHOTO&#x27;,Math.max(3,Math.min(W-46,x+4)),Math.max(13,Math.min(H-4,y+15)));}}
-function render(){if(!src)return;g=calc();$(&#x27;distOut&#x27;).textContent=g.d.toFixed(2)+&#x27; m&#x27;;$(&#x27;bxOut&#x27;).textContent=g.bx+&#x27; mm&#x27;;$(&#x27;byOut&#x27;).textContent=g.by+&#x27; mm&#x27;;$(&#x27;zoomOut&#x27;).textContent=Math.round(g.z*100)+&#x27;%&#x27;;$(&#x27;covXOut&#x27;).textContent=$(&#x27;covX&#x27;).value+&#x27;%&#x27;;$(&#x27;covYOut&#x27;).textContent=$(&#x27;covY&#x27;).value+&#x27;%&#x27;;drawView(vf,&#x27;vf&#x27;);drawView(photo,&#x27;photo&#x27;);drawMap();const dir=(n,pos,neg)=&gt;Math.abs(n)&lt;.000001?&#x27;0%&#x27;:(n&gt;0?pos:neg)+&#x27; &#x27;+(Math.abs(n)*100).toFixed(1)+&#x27;%&#x27;;$(&#x27;metrics&#x27;).textContent=(isDemo?&#x27;촬영 범위 &#x27;+(g.w/SCALE*100).toFixed(1)+&#x27; × &#x27;+(g.h/SCALE*100).toFixed(1)+&#x27; cm · &#x27;:&#x27;&#x27;)+&#x27;인화 사진 속 피사체 이동: &#x27;+dir(g.px/g.w,&#x27;오른쪽&#x27;,&#x27;왼쪽&#x27;)+&#x27; · &#x27;+dir(g.py/g.h,&#x27;아래&#x27;,&#x27;위&#x27;);}
-function point(c,e){let b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height};}
-function attach(c,kind){c.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{if(e.button!==0&amp;&amp;e.pointerType===&#x27;mouse&#x27;)return;let p=point(c,e),which=kind;if(kind===&#x27;map&#x27;){let sx=(p.x-mapping.ox)/mapping.scale,sy=(p.y-mapping.oy)/mapping.scale;let hits=[&#x27;vf&#x27;,&#x27;photo&#x27;].filter(k=&gt;{let r=frame(k);return Math.abs(sx-r.x)&lt;=r.w/2&amp;&amp;Math.abs(sy-r.y)&lt;=r.h/2;});which=hits.length===1?hits[0]:$(&#x27;active&#x27;).value;if(!hits.length){center.x=sx+(which===&#x27;photo&#x27;?g.px:0);center.y=sy+(which===&#x27;photo&#x27;?g.py:0);render();}}drag={c,kind,which,id:e.pointerId,p,x:center.x,y:center.y};c.setPointerCapture(e.pointerId);e.preventDefault();});c.addEventListener(&#x27;pointermove&#x27;,e=&gt;{if(!drag||drag.c!==c||drag.id!==e.pointerId)return;let p=point(c,e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;if(kind===&#x27;map&#x27;){center.x=drag.x+dx/mapping.scale;center.y=drag.y+dy/mapping.scale;}else{const r=frame(kind);center.x=drag.x-dx*r.w/c.width;center.y=drag.y-dy*r.h/c.height;}center.x=Math.max(-g.w/2,Math.min(src.width+g.w/2,center.x));center.y=Math.max(-g.h/2,Math.min(src.height+g.h/2,center.y));render();});for(const ev of [&#x27;pointerup&#x27;,&#x27;pointercancel&#x27;,&#x27;lostpointercapture&#x27;])c.addEventListener(ev,e=&gt;{if(drag?.id===e.pointerId)drag=null;});}
-attach(vf,&#x27;vf&#x27;);attach(photo,&#x27;photo&#x27;);attach(map,&#x27;map&#x27;);for(const id of controls)$(id).addEventListener(&#x27;input&#x27;,()=&gt;{const before=src&amp;&amp;$(&#x27;active&#x27;).value===&#x27;photo&#x27;?frame(&#x27;photo&#x27;):null;if(before){const next=calc();center.x=before.x+next.px;center.y=before.y+next.py;}render();});$(&#x27;file&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{let file=e.target.files[0];if(!file)return;let url=URL.createObjectURL(file),img=new Image();img.onload=()=&gt;{setSource(img);URL.revokeObjectURL(url)};img.onerror=()=&gt;{URL.revokeObjectURL(url);alert(&#x27;이미지를 열 수 없습니다. JPG, PNG, WebP 등을 사용해 주세요.&#x27;)};img.src=url;});$(&#x27;reset&#x27;).onclick=()=&gt;{center={x:src.width/2,y:isDemo?1300:src.height/2};render()};$(&#x27;demo&#x27;).onclick=()=&gt;{$(&#x27;file&#x27;).value=&#x27;&#x27;;setSource(demo(),true)};function save(c,name,print){let out=c;if(print){out=document.createElement(&#x27;canvas&#x27;);let b=20;out.width=c.width+b*2;out.height=c.height+b*2+55;let ctx=out.getContext(&#x27;2d&#x27;);ctx.fillStyle=&#x27;#fff&#x27;;ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(c,b,b);}out.toBlob(blob=&gt;{if(!blob)return;let u=URL.createObjectURL(blob),a=document.createElement(&#x27;a&#x27;);a.href=u;a.download=name;a.click();setTimeout(()=&gt;URL.revokeObjectURL(u),1000)},&#x27;image/png&#x27;);}$(&#x27;savePhoto&#x27;).onclick=()=&gt;save(photo,&#x27;instax-print.png&#x27;,true);$(&#x27;saveVF&#x27;).onclick=()=&gt;save(vf,&#x27;instax-viewfinder.png&#x27;,false);$(&#x27;saveBoth&#x27;).onclick=()=&gt;{const c=document.createElement(&#x27;canvas&#x27;);c.width=1800;c.height=1450;const t=c.getContext(&#x27;2d&#x27;);t.fillStyle=&#x27;#fff&#x27;;t.fillRect(0,0,c.width,c.height);t.fillStyle=&#x27;#24654f&#x27;;t.fillRect(0,0,c.width,12);function label(a,x,y,size=32,color=&#x27;#23322f&#x27;){t.fillStyle=color;t.font=`${size}px system-ui,sans-serif`;t.fillText(a,x,y);}label(&#x27;INSTAX / 시차 시뮬레이션 (실측 아님)&#x27;,55,80,38);label(`${Math.round(g.d*100)} cm`,55,165,70);label(`광축 간격: ${g.bx} / ${g.by} mm     시야율: ${$(&#x27;covX&#x27;).value}% / ${$(&#x27;covY&#x27;).value}%`,55,230);label(`카메라 방향: ${$(&#x27;orientation&#x27;).selectedOptions[0].text}     광축 보정: ${$(&#x27;correction&#x27;).selectedOptions[0].text}`,55,280,27);for(const [i,cv,title] of [[0,vf,&#x27;뷰파인더&#x27;],[1,photo,&#x27;예측 인화 결과&#x27;]]){const x=55+i*855;label(title,x,350,35,i?&#x27;#a96931&#x27;:&#x27;#24654f&#x27;);const W=835,H=980,k=Math.min(W/cv.width,H/cv.height);t.fillStyle=&#x27;#f0f3f0&#x27;;t.fillRect(x,375,W,H);t.drawImage(cv,x+(W-cv.width*k)/2,375+(H-cv.height*k)/2,cv.width*k,cv.height*k);}label((isDemo?&#x27;기준 모델 170 / 160 cm · 촬영 범위 &#x27;+(g.w/SCALE*100).toFixed(1)+&#x27; × &#x27;+(g.h/SCALE*100).toFixed(1)+&#x27; cm · &#x27;:&#x27;&#x27;)+&#x27;프레임 &#x27;+Math.round(g.z*100)+&#x27;% · 단일 깊이 추정&#x27;,55,1410,27);save(c,`instax_sim_${Math.round(g.d*100)}cm.png`,false);};setSource(demo(),true);
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-"></iframe><iframe id="real" title="실측 기록" hidden srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;Instax 시차 실측 기록&lt;/title&gt;&lt;style&gt;
-:root{color-scheme:light;--ink:#26352f;--muted:#67756e;--line:#dbe2dc;--bg:#f2f5f1;--green:#25664f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,&#x27;Malgun Gothic&#x27;,sans-serif}main{max-width:1120px;margin:auto;padding:28px 20px 48px}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.045em;margin:0}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}.tag{font-size:12px;font-weight:700;color:var(--green);letter-spacing:.09em}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #cbd5ce;border-radius:8px;padding:10px;font:inherit;color:var(--ink);background:white}.wide{grid-column:span 2}.full{grid-column:1/-1}.editors{display:grid;grid-template-columns:1fr 1fr;gap:16px}.editor{min-width:0}.head{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.head h2{margin:0}.drop{position:relative;display:grid;place-items:center;height:310px;background:#f5f7f5;border:1px dashed #b9c8bf;border-radius:10px;overflow:hidden;margin:12px 0;touch-action:none}.drop.hover{border:2px solid var(--green);background:#eaf4ec}.drop canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}.drop .empty{position:absolute;text-align:center;pointer-events:none;color:var(--muted);padding:15px}.drop.loaded .empty{display:none}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}button,.filebtn{font:inherit;font-size:13px;font-weight:650;padding:8px 12px;border:1px solid #cbd5ce;background:white;border-radius:8px;cursor:pointer;color:var(--ink);display:inline-block}button:hover,.filebtn:hover{background:#eaf1ec}button:disabled{opacity:.45;cursor:not-allowed}button.active{background:#e3f0e8;border-color:var(--green);color:var(--green)}.primary{background:var(--green);border-color:var(--green);color:white;padding:12px 19px;font-size:15px}.primary:hover{background:#194d3a}.sub{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px}.preview{background:#e1e7e1;padding:12px;border-radius:10px;display:flex;justify-content:center}.preview canvas{width:100%;max-width:840px;height:auto;display:block;box-shadow:0 2px 12px #0002}.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}#status{font-size:13px;color:var(--green)}.hidden{display:none}.note{font-size:13px}@media(max-width:720px){main{padding:16px 12px}.fields{grid-template-columns:1fr 1fr}.editors{grid-template-columns:1fr}.drop{height:280px}.card{padding:14px}.wide{grid-column:span 2}}
-&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;div class=&quot;tag&quot;&gt;INSTAX / CALIBRATION LOG&lt;/div&gt;&lt;h1&gt;인스탁스 시차 실측 기록기&lt;/h1&gt;&lt;p&gt;동일한 카메라 위치에서 촬영한 뷰파인더 시야와 실제 인화 결과를 거리별로 기록합니다.&lt;/p&gt;
-&lt;section class=&quot;card&quot;&gt;&lt;h2&gt;1. 촬영 정보&lt;/h2&gt;&lt;div class=&quot;fields&quot;&gt;&lt;label class=&quot;field&quot;&gt;촬영 거리 (cm) *&lt;input id=&quot;distance&quot; type=&quot;number&quot; min=&quot;0.1&quot; max=&quot;100000&quot; step=&quot;any&quot; placeholder=&quot;예: 50&quot; required&gt;&lt;/label&gt;&lt;label class=&quot;field&quot;&gt;카메라 모델&lt;input id=&quot;model&quot; placeholder=&quot;예: Instax mini 13&quot;&gt;&lt;/label&gt;&lt;label class=&quot;field&quot;&gt;촬영 모드&lt;select id=&quot;mode&quot;&gt;&lt;option&gt;미기록&lt;/option&gt;&lt;option&gt;일반&lt;/option&gt;&lt;option&gt;근접 / 셀피&lt;/option&gt;&lt;option&gt;기타&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;field&quot;&gt;카메라 방향&lt;select id=&quot;orientation&quot;&gt;&lt;option&gt;미기록&lt;/option&gt;&lt;option&gt;세로&lt;/option&gt;&lt;option&gt;가로 (시계 방향 90°)&lt;/option&gt;&lt;option&gt;가로 (반시계 방향 90°)&lt;/option&gt;&lt;option&gt;거꾸로&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;field wide&quot;&gt;거리 측정 기준&lt;select id=&quot;reference&quot;&gt;&lt;option&gt;미기록&lt;/option&gt;&lt;option&gt;렌즈 전면 → 피사체 평면&lt;/option&gt;&lt;option&gt;카메라 본체 전면 → 피사체 평면&lt;/option&gt;&lt;option&gt;필름면 → 피사체 평면&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;field wide&quot;&gt;촬영 날짜&lt;input id=&quot;date&quot; type=&quot;date&quot;&gt;&lt;/label&gt;&lt;label class=&quot;field full&quot;&gt;메모 (선택)&lt;textarea id=&quot;notes&quot; rows=&quot;2&quot; maxlength=&quot;180&quot; placeholder=&quot;격자 간격, 뷰파인더 촬영 방법, 조명 등 (최대 180자)&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section class=&quot;card&quot;&gt;&lt;h2&gt;2. 비교 이미지&lt;/h2&gt;&lt;p class=&quot;note&quot;&gt;원본 비율을 유지합니다. 필요할 때만 회전하거나 실제 보이는 테두리를 따라 자르세요. 자르지 않은 상태가 기본값입니다.&lt;/p&gt;&lt;div class=&quot;editors&quot; id=&quot;editors&quot;&gt;&lt;/div&gt;&lt;/section&gt;
-&lt;section class=&quot;card&quot;&gt;&lt;h2&gt;3. 기록 미리보기&lt;/h2&gt;&lt;div class=&quot;preview&quot;&gt;&lt;canvas id=&quot;out&quot; width=&quot;2400&quot; height=&quot;1850&quot; aria-label=&quot;실측 기록 PNG 미리보기&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;div class=&quot;footer&quot;&gt;&lt;span id=&quot;status&quot; role=&quot;status&quot;&gt;거리와 사진 2장을 입력하세요.&lt;/span&gt;&lt;button id=&quot;save&quot; class=&quot;primary&quot; disabled&gt;한 장으로 PNG 저장&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;note&quot;&gt;2400 × 1850 px · 이미지와 입력 정보는 서버로 전송되지 않습니다. 다운로드 후 다음 거리의 사진으로 교체해 기록할 수 있습니다.&lt;/p&gt;&lt;/section&gt;&lt;/main&gt;
-&lt;script&gt;
-&#x27;use strict&#x27;;
-const $=id=&gt;document.getElementById(id), out=$(&#x27;out&#x27;), ctx=out.getContext(&#x27;2d&#x27;);
-const configs=[{title:&#x27;뷰파인더 시야&#x27;,en:&#x27;VIEWFINDER&#x27;,color:&#x27;#226d57&#x27;},{title:&#x27;실제 인화 결과&#x27;,en:&#x27;PRINT&#x27;,color:&#x27;#a96931&#x27;}];
-const states=configs.map(()=&gt;({source:null,rot:0,crop:null,select:false,start:null,end:null,fit:null}));
-function fit(w,h,x,y,W,H){const k=Math.min(W/w,H/h);return{x:x+(W-w*k)/2,y:y+(H-h*k)/2,w:w*k,h:h*k};}
-function rotated(s){const im=s.source;if(!im)return null;const c=document.createElement(&#x27;canvas&#x27;),odd=s.rot%2!==0;c.width=odd?im.height:im.width;c.height=odd?im.width:im.height;const g=c.getContext(&#x27;2d&#x27;);g.translate(c.width/2,c.height/2);g.rotate(s.rot*Math.PI/2);g.drawImage(im,-im.width/2,-im.height/2);return c;}
-function region(s,im){return s.crop||{x:0,y:0,w:im.width,h:im.height};}
-function makeEditor(i){const cfg=configs[i],el=document.createElement(&#x27;div&#x27;);el.className=&#x27;editor&#x27;;el.innerHTML=`&lt;div class=&quot;head&quot;&gt;&lt;h2 style=&quot;color:${cfg.color}&quot;&gt;${cfg.title}&lt;/h2&gt;&lt;label class=&quot;filebtn&quot;&gt;사진 불러오기&lt;input class=&quot;hidden&quot; type=&quot;file&quot; accept=&quot;image/*&quot; id=&quot;file${i}&quot;&gt;&lt;/label&gt;&lt;/div&gt;&lt;div class=&quot;drop&quot; id=&quot;drop${i}&quot;&gt;&lt;canvas id=&quot;ed${i}&quot; width=&quot;720&quot; height=&quot;480&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;empty&quot;&gt;사진을 끌어 놓거나&lt;br&gt;사진 불러오기를 누르세요.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button id=&quot;rot${i}&quot; disabled&gt;↻ 90° 회전&lt;/button&gt;&lt;button id=&quot;crop${i}&quot; disabled&gt;영역 자르기&lt;/button&gt;&lt;button id=&quot;reset${i}&quot; disabled&gt;원본 복원&lt;/button&gt;&lt;button id=&quot;clear${i}&quot; disabled&gt;삭제&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;sub&quot; id=&quot;info${i}&quot;&gt;사진 없음&lt;/div&gt;`;$(&#x27;editors&#x27;).appendChild(el);
- const s=states[i],cv=$(&#x27;ed&#x27;+i),drop=$(&#x27;drop&#x27;+i);$(&#x27;file&#x27;+i).addEventListener(&#x27;change&#x27;,e=&gt;{if(e.target.files[0])load(i,e.target.files[0]);e.target.value=&#x27;&#x27;;});
- drop.addEventListener(&#x27;dragover&#x27;,e=&gt;{e.preventDefault();drop.classList.add(&#x27;hover&#x27;)});drop.addEventListener(&#x27;dragleave&#x27;,()=&gt;drop.classList.remove(&#x27;hover&#x27;));drop.addEventListener(&#x27;drop&#x27;,e=&gt;{e.preventDefault();drop.classList.remove(&#x27;hover&#x27;);if(e.dataTransfer.files[0])load(i,e.dataTransfer.files[0]);});
- $(&#x27;rot&#x27;+i).onclick=()=&gt;{s.rot=(s.rot+1)%4;s.crop=null;s.select=false;refresh()};$(&#x27;reset&#x27;+i).onclick=()=&gt;{s.rot=0;s.crop=null;s.select=false;refresh()};$(&#x27;clear&#x27;+i).onclick=()=&gt;{Object.assign(s,{source:null,rot:0,crop:null,select:false,start:null,end:null,fit:null});refresh()};$(&#x27;crop&#x27;+i).onclick=()=&gt;{s.select=!s.select;s.start=null;s.end=null;refresh()};
- function point(e){const r=cv.getBoundingClientRect(),scale=Math.min(r.width/cv.width,r.height/cv.height),ox=(r.width-cv.width*scale)/2,oy=(r.height-cv.height*scale)/2,f=s.fit;return {x:Math.max(f.x,Math.min(f.x+f.w,(e.clientX-r.left-ox)/scale)),y:Math.max(f.y,Math.min(f.y+f.h,(e.clientY-r.top-oy)/scale))};}
- cv.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{if(!s.select||!s.fit)return;e.preventDefault();cv.setPointerCapture(e.pointerId);s.start=point(e);s.end=s.start;drawEditor(i)});cv.addEventListener(&#x27;pointermove&#x27;,e=&gt;{if(!s.start)return;s.end=point(e);drawEditor(i)});cv.addEventListener(&#x27;pointerup&#x27;,e=&gt;{if(!s.start)return;s.end=point(e);const a=s.start,b=s.end,f=s.fit,im=s.image;if(Math.abs(a.x-b.x)&gt;6&amp;&amp;Math.abs(a.y-b.y)&gt;6){const x=Math.round((Math.min(a.x,b.x)-f.x)*im.width/f.w),y=Math.round((Math.min(a.y,b.y)-f.y)*im.height/f.h),right=Math.round((Math.max(a.x,b.x)-f.x)*im.width/f.w),bottom=Math.round((Math.max(a.y,b.y)-f.y)*im.height/f.h);s.crop={x,y,w:Math.max(1,right-x),h:Math.max(1,bottom-y)};s.select=false;}s.start=null;s.end=null;refresh()});cv.addEventListener(&#x27;pointercancel&#x27;,()=&gt;{s.start=null;s.end=null;drawEditor(i)});
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14.5px/1.55 "Pretendard", "SUIT", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-async function load(i,file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement(&#x27;canvas&#x27;),scale=Math.min(1,4096/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));c.getContext(&#x27;2d&#x27;).drawImage(img,0,0,c.width,c.height);Object.assign(states[i],{source:c,rot:0,crop:null,select:false,start:null,end:null,filename:file.name});refresh();}catch(e){alert(&#x27;이미지를 읽지 못했습니다. JPG, PNG 또는 WebP 파일을 사용해 주세요.&#x27;)}finally{URL.revokeObjectURL(url)}}
-function drawEditor(i){const s=states[i],cv=$(&#x27;ed&#x27;+i),g=cv.getContext(&#x27;2d&#x27;);g.clearRect(0,0,cv.width,cv.height);if(!s.image)return;const im=s.image,r=s.select?{x:0,y:0,w:im.width,h:im.height}:region(s,im),f=fit(r.w,r.h,0,0,cv.width,cv.height);s.fit=f;g.drawImage(im,r.x,r.y,r.w,r.h,f.x,f.y,f.w,f.h);if(s.select&amp;&amp;s.start&amp;&amp;s.end){const x=Math.min(s.start.x,s.end.x),y=Math.min(s.start.y,s.end.y),w=Math.abs(s.end.x-s.start.x),h=Math.abs(s.end.y-s.start.y);g.strokeStyle=&#x27;#fff&#x27;;g.lineWidth=4;g.strokeRect(x,y,w,h);g.strokeStyle=configs[i].color;g.lineWidth=2;g.setLineDash([7,4]);g.strokeRect(x,y,w,h);g.setLineDash([]);}}
-function text(t,x,y,size=32,color=&#x27;#26352f&#x27;,bold=false){ctx.fillStyle=color;ctx.font=`${bold?&#x27;700&#x27;:&#x27;400&#x27;} ${size}px system-ui, sans-serif`;ctx.fillText(t,x,y);}
-function wrap(t,max,size=29){ctx.font=`400 ${size}px system-ui,sans-serif`;let lines=[],line=&#x27;&#x27;;for(const ch of t){if(ch===&#x27;\n&#x27;||ctx.measureText(line+ch).width&gt;max){lines.push(line);line=ch===&#x27;\n&#x27;?&#x27;&#x27;:ch}else line+=ch;}lines.push(line);return lines;}
-function trunc(t,max,size){ctx.font=`400 ${size}px system-ui,sans-serif`;if(ctx.measureText(t).width&lt;=max)return t;while(t.length&amp;&amp;ctx.measureText(t+&#x27;…&#x27;).width&gt;max)t=t.slice(0,-1);return t+&#x27;…&#x27;;}
-function validDistance(){return $(&#x27;distance&#x27;).value!==&#x27;&#x27;&amp;&amp;$(&#x27;distance&#x27;).checkValidity()&amp;&amp;Number($(&#x27;distance&#x27;).value)&gt;0;}
-function drawOutput(){ctx.fillStyle=&#x27;#fff&#x27;;ctx.fillRect(0,0,2400,1850);ctx.fillStyle=&#x27;#25664f&#x27;;ctx.fillRect(0,0,2400,14);text(&#x27;INSTAX / CALIBRATION LOG&#x27;,70,76,27,&#x27;#25664f&#x27;,true);text(&#x27;인스탁스 시차 실측 기록&#x27;,70,150,56,&#x27;#26352f&#x27;,true);text(validDistance()?`${Number($(&#x27;distance&#x27;).value)} cm`:&#x27;거리 미입력&#x27;,70,237,64,&#x27;#25664f&#x27;,true);text(&#x27;촬영 거리&#x27;,70,277,28,&#x27;#65756c&#x27;);const model=$(&#x27;model&#x27;).value.trim()||&#x27;미기록&#x27;;text(&#x27;모델: &#x27;+trunc(model,1200,31),900,187,31);text(&#x27;모드: &#x27;+$(&#x27;mode&#x27;).value+&#x27;    |    방향: &#x27;+$(&#x27;orientation&#x27;).value,900,232,31);text(&#x27;거리 기준: &#x27;+$(&#x27;reference&#x27;).value,900,277,30);ctx.strokeStyle=&#x27;#dbe2dc&#x27;;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(70,313);ctx.lineTo(2330,313);ctx.stroke();
- for(let i=0;i&lt;2;i++){const cfg=configs[i],s=states[i],x=70+i*1145,y=410,W=1115,H=1180;ctx.fillStyle=cfg.color;ctx.fillRect(x,346,8,40);text(cfg.title,x+23,380,43,cfg.color,true);text(cfg.en,x+W-245,380,26,&#x27;#65756c&#x27;,true);ctx.fillStyle=&#x27;#f0f3f0&#x27;;ctx.fillRect(x,y,W,H);if(s.image){const im=s.image,r=region(s,im),f=fit(r.w,r.h,x,y,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=&#x27;high&#x27;;ctx.drawImage(im,r.x,r.y,r.w,r.h,f.x,f.y,f.w,f.h);text(`${s.crop?&#x27;수동 자르기&#x27;:&#x27;전체 이미지&#x27;} · ${r.w} × ${r.h} px${s.rot?&#x27; · &#x27;+s.rot*90+&#x27;° 회전&#x27;:&#x27;&#x27;}`,x,1630,25,&#x27;#65756c&#x27;);}else{text(&#x27;사진 미입력&#x27;,x+W/2-95,y+H/2,36,&#x27;#86928a&#x27;);}}
- ctx.strokeStyle=&#x27;#dbe2dc&#x27;;ctx.beginPath();ctx.moveTo(70,1660);ctx.lineTo(2330,1660);ctx.stroke();text(&#x27;촬영 날짜: &#x27;+($(&#x27;date&#x27;).value||&#x27;미기록&#x27;),70,1708,30);const lines=wrap(&#x27;메모: &#x27;+($(&#x27;notes&#x27;).value.trim()||&#x27;없음&#x27;),2260,29);lines.slice(0,3).forEach((l,i)=&gt;text(l,70,1754+i*36,29,&#x27;#46554d&#x27;));const ready=validDistance()&amp;&amp;states.every(s=&gt;s.source);$(&#x27;save&#x27;).disabled=!ready;$(&#x27;status&#x27;).textContent=ready?&#x27;저장 준비 완료&#x27;:&#x27;거리와 사진 2장을 입력하세요.&#x27;;}
-function refresh(){states.forEach((s,i)=&gt;{s.image=rotated(s);$(&#x27;drop&#x27;+i).classList.toggle(&#x27;loaded&#x27;,!!s.source);[&#x27;rot&#x27;,&#x27;crop&#x27;,&#x27;reset&#x27;,&#x27;clear&#x27;].forEach(k=&gt;$(k+i).disabled=!s.source);$(&#x27;crop&#x27;+i).classList.toggle(&#x27;active&#x27;,s.select);$(&#x27;crop&#x27;+i).textContent=s.select?&#x27;자르기 취소&#x27;:&#x27;영역 자르기&#x27;;$(&#x27;ed&#x27;+i).style.cursor=s.select?&#x27;crosshair&#x27;:&#x27;default&#x27;;$(&#x27;info&#x27;+i).textContent=s.select?&#x27;실제 시야 테두리를 드래그하세요.&#x27;:s.source?`${s.filename} · ${s.crop?&#x27;수동 자르기 적용&#x27;:&#x27;전체 이미지&#x27;}`:&#x27;사진 없음&#x27;;drawEditor(i)});drawOutput();}
-configs.forEach((_,i)=&gt;makeEditor(i));const now=new Date();$(&#x27;date&#x27;).value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,&#x27;0&#x27;),String(now.getDate()).padStart(2,&#x27;0&#x27;)].join(&#x27;-&#x27;);document.querySelectorAll(&#x27;.fields input,.fields select,.fields textarea&#x27;).forEach(el=&gt;el.addEventListener(&#x27;input&#x27;,drawOutput));$(&#x27;save&#x27;).onclick=()=&gt;{if(!validDistance()||!states.every(s=&gt;s.source))return;drawOutput();out.toBlob(blob=&gt;{if(!blob){$(&#x27;status&#x27;).textContent=&#x27;저장 실패: 다시 시도하세요.&#x27;;return;}const a=document.createElement(&#x27;a&#x27;),url=URL.createObjectURL(blob),m=$(&#x27;mode&#x27;).value===&#x27;미기록&#x27;?&#x27;&#x27;:`_${$(&#x27;mode&#x27;).value.replace(/[^\p{L}\p{N}]+/gu,&#x27;-&#x27;)}`;a.href=url;a.download=`instax_${Number($(&#x27;distance&#x27;).value)}cm${m}_${$(&#x27;date&#x27;).value||&#x27;undated&#x27;}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=&gt;URL.revokeObjectURL(url),30000);$(&#x27;status&#x27;).textContent=&#x27;PNG 다운로드 요청 완료&#x27;;},&#x27;image/png&#x27;);};refresh();
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-"></iframe><script>for(const [b,show,hide,other] of [['s','sim','real','r'],['r','real','sim','s']])document.getElementById(b).onclick=()=>{document.getElementById(show).hidden=false;document.getElementById(hide).hidden=true;document.getElementById(b).setAttribute('aria-selected','true');document.getElementById(other).setAttribute('aria-selected','false');};</script></body></html>
+
+/* Top Navigation */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.04em;
+}
+.brand-title {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  line-height: 1.2;
+}
+.tabs {
+  display: inline-flex;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+.tab-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.opt-pill {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--brand);
+  background: var(--brand-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Main Container */
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 20px 56px;
+}
+.page[hidden] { display: none; }
+
+/* Common UI */
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.03em; }
+h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: -0.02em; }
+h3 { font-size: 13.5px; margin: 0 0 8px; color: var(--ink); }
+p { margin: 6px 0; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 14px; }
+
+button, .btn-file {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .14s, border-color .14s, color .14s, transform .05s;
+}
+button:hover:not(:disabled), .btn-file:hover { background: var(--surface-2); border-color: #aebdb4; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+button.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+button.sm {
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--brand);
+  margin: 4px 0 0;
+  cursor: pointer;
+}
+select, input[type="number"], input[type="text"], input[type="date"], textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+}
+select:focus, input:focus, textarea:focus {
+  outline: 2px solid rgba(31, 98, 76, 0.22);
+  border-color: var(--brand);
+}
+.hidden { display: none; }
+
+/* Simulation Workspace */
+.sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 355px;
+  gap: 18px;
+  align-items: start;
+}
+.sim-stage { min-width: 0; }
+.sim-sidebar {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Metric Strip */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.metric-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  box-shadow: var(--shadow);
+}
+.metric-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.metric-value {
+  font-size: clamp(13.5px, 1.25vw, 15.5px);
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.metric-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-box.accent .metric-value { color: var(--brand); }
+.metric-box.warn .metric-value { color: var(--photo-dark); }
+
+/* Views Comparison */
+.views-card { padding: 18px; }
+.views-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.view-col {
+  text-align: center;
+  min-width: 0;
+}
+.view-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.vf { background: var(--vf); }
+.dot.photo { background: var(--photo); }
+
+.finder-shell {
+  max-width: 340px;
+  margin: 0 auto;
+  background: #1b2421;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), var(--shadow-lg);
+}
+.print-shell {
+  max-width: 340px;
+  margin: 0 auto;
+  background: #fcfcfb;
+  border: 1px solid #d9dfdb;
+  border-radius: 4px;
+  padding: 13px 13px 44px;
+  box-shadow: 0 8px 22px rgba(25, 38, 33, 0.14);
+}
+.canvas-wrap {
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #141817;
+}
+.print-shell .canvas-wrap {
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+}
+.sim-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.sim-canvas:active { cursor: grabbing; }
+
+/* Viewfinder Reticle & Grid */
+.vf-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vf-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 28px rgba(0,0,0,0.45);
+}
+.vf-cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(255,255,255,0.92);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 3px rgba(0,0,0,0.75);
+}
+.vf-cross::before, .vf-cross::after {
+  content: "";
+  position: absolute;
+  background: rgba(255,255,255,0.7);
+}
+.vf-cross::before { width: 1px; height: 10px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.vf-cross::after { height: 1px; width: 10px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.vf-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, transparent 33.1%, rgba(255,255,255,0.28) 33.3%, transparent 33.5%, transparent 66.4%, rgba(255,255,255,0.28) 66.6%, transparent 66.8%),
+    linear-gradient(to bottom, transparent 33.1%, rgba(255,255,255,0.28) 33.3%, transparent 33.5%, transparent 66.4%, rgba(255,255,255,0.28) 66.6%, transparent 66.8%);
+}
+.vf-grid.hidden { display: none; }
+
+.view-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Map Panel */
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 2px solid;
+  vertical-align: -1px;
+  margin-right: 5px;
+}
+.swatch.vf { border-color: var(--vf); background: rgba(40, 201, 154, 0.16); }
+.swatch.photo { border-color: var(--photo); background: rgba(230, 138, 56, 0.16); }
+.map-wrap {
+  background: #1d2422;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+#sim-map {
+  max-height: 360px;
+  width: 100%;
+  object-fit: contain;
+}
+
+/* Sidebar Controls */
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.ctrl-row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.ctrl-row output {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.chip {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.chip:hover { color: var(--ink); border-color: #9eb2a7; }
+.chip.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 5px;
+}
+.seg-btn {
+  padding: 7px 6px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.seg-btn.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.45;
+}
+.check-row input {
+  margin-top: 2px;
+  accent-color: var(--brand);
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+details.adv-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+details.adv-box summary {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+details.adv-box summary::-webkit-details-marker { display: none; }
+details.adv-box summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform .15s;
+}
+details.adv-box[open] summary::after { transform: rotate(180deg); }
+details.adv-box .adv-body {
+  padding: 2px 16px 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.info-banner {
+  background: var(--brand-soft);
+  border: 1px solid #cce3d8;
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  color: #1c4a3a;
+  line-height: 1.55;
+  margin-top: 14px;
+}
+.info-banner strong { color: #12362a; }
+
+/* Real Photo Calibration Log Tab */
+.log-header {
+  margin-bottom: 16px;
+}
+.log-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brand);
+  letter-spacing: 0.08em;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.field.wide { grid-column: span 2; }
+.field.full { grid-column: 1 / -1; }
+
+.editors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+.editor { min-width: 0; }
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dropzone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 300px;
+  background: var(--surface-2);
+  border: 1.5px dashed #b9c8bf;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+  touch-action: none;
+  transition: border-color .15s, background .15s;
+}
+.dropzone.hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.dropzone canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: none;
+}
+.dropzone .empty {
+  position: absolute;
+  text-align: center;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 16px;
+}
+.dropzone.loaded .empty { display: none; }
+.editor-sub {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 18px;
+  margin-top: 6px;
+}
+.preview-box {
+  background: #e3e8e3;
+  padding: 14px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+}
+.preview-box canvas {
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.12);
+}
+.log-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+#log-status {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--brand);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .sim-grid { grid-template-columns: 1fr; }
+  .sim-sidebar { position: static; }
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .page { padding: 14px 12px 40px; }
+  .topbar-inner { padding: 10px 12px; }
+  .opt-pill { display: none; }
+  .views { gap: 10px; }
+  .finder-shell { padding: 7px; border-radius: 10px; }
+  .print-shell { padding: 7px 7px 26px; }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .editors { grid-template-columns: 1fr; }
+  .dropzone { height: 250px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">IX</div>
+      <div>
+        <div class="brand-title">Instax 시차 · 화각 실험실</div>
+        <span class="brand-sub">광학 환산화각 기반 프레이밍 시뮬레이터 &amp; 실측 기록기</span>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="도구 모드">
+      <button id="tab-sim" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-sim">시뮬레이션</button>
+      <button id="tab-log" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-log">실제 사진 기록</button>
+    </nav>
+    <div id="top-opt-pill" class="opt-pill">Mini · 60mm (35mm 환산 33.6mm)</div>
+  </div>
+</header>
+
+<!-- ==================== TAB 1: SIMULATION ==================== -->
+<main id="panel-sim" class="page" role="tabpanel">
+  <div class="sim-grid">
+    <!-- Main Stage -->
+    <div class="sim-stage">
+      <!-- Optical & Parallax Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-box accent">
+          <div class="metric-label">35mm 환산 초점거리</div>
+          <div id="m-eq35" class="metric-value">33.6 mm</div>
+          <div id="m-lens-sub" class="metric-sub">실제 60mm · 필름 46×62mm</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">실제 화각 (가로 × 세로)</div>
+          <div id="m-fov" class="metric-value">40.8° × 53.3°</div>
+          <div id="m-fov-sub" class="metric-sub">대각 64.0° (무한대 65.5°)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">피사체 평면 촬영 범위</div>
+          <div id="m-span" class="metric-value">148.7 × 200.5 cm</div>
+          <div id="m-span-sub" class="metric-sub">거리 2.00 m 기준</div>
+        </div>
+        <div class="metric-box warn">
+          <div class="metric-label">인화 사진 피사체 이동</div>
+          <div id="m-shift" class="metric-value">우 3.3% · 하 2.4%</div>
+          <div id="m-shift-sub" class="metric-sub">실제 편차 4.9 × 4.8 cm</div>
+        </div>
+      </div>
+
+      <!-- Viewfinder vs Print -->
+      <section class="card views-card">
+        <div class="views-head">
+          <div>
+            <h2 style="margin:0">뷰파인더 vs 실제 인화 결과</h2>
+            <p style="margin:2px 0 0;font-size:12.5px">어느 화면이든 드래그하면 두 프레임이 시차를 유지하며 함께 움직입니다.</p>
+          </div>
+          <div class="action-group">
+            <button id="sim-grid-btn" class="sm">3분할선</button>
+            <button id="sim-reset" class="sm">구도 초기화</button>
+          </div>
+        </div>
+
+        <div class="views">
+          <div class="view-col">
+            <div class="view-label"><span class="dot vf"></span>뷰파인더 시야</div>
+            <div class="finder-shell">
+              <div class="canvas-wrap">
+                <canvas id="sim-vf" class="sim-canvas" aria-label="뷰파인더 화면 드래그"></canvas>
+                <div class="vf-overlay">
+                  <div class="vf-vignette"></div>
+                  <div id="sim-vf-grid" class="vf-grid hidden"></div>
+                  <span class="vf-cross"></span>
+                </div>
+              </div>
+            </div>
+            <div class="view-hint">보이는 장면을 끌어 구도 조정</div>
+          </div>
+
+          <div class="view-col">
+            <div class="view-label"><span class="dot photo"></span>실제 인화 결과</div>
+            <div class="print-shell">
+              <div class="canvas-wrap">
+                <canvas id="sim-photo" class="sim-canvas" aria-label="실제 인화 화면 드래그"></canvas>
+              </div>
+            </div>
+            <div class="view-hint">원하는 인화 구도로 직접 조정</div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="sim-save-both" class="primary">비교 이미지 저장</button>
+            <button id="sim-save-photo">인화 결과 저장</button>
+            <button id="sim-save-vf">뷰파인더 저장</button>
+          </div>
+          <span id="sim-mode-badge" style="font-size:12px;color:var(--muted)">기본 모델 (남성 170cm · 여성 160cm)</span>
+        </div>
+      </section>
+
+      <!-- Full Scene Map -->
+      <section class="card">
+        <div class="map-head">
+          <div>
+            <h2 style="margin:0">전체 장면 · 프레임 직접 이동</h2>
+          </div>
+          <div class="legend">
+            <span><i class="swatch vf"></i>뷰파인더 (VF)</span>
+            <span><i class="swatch photo"></i>실제 촬영 영역 (PHOTO)</span>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <canvas id="sim-map" class="sim-canvas" aria-label="전체 이미지에서 프레임 드래그"></canvas>
+        </div>
+        <div class="action-bar" style="margin-top:12px;padding-top:12px">
+          <div class="action-group">
+            <label for="sim-active" style="font-size:12.5px;font-weight:650">겹친 영역 우선 선택:</label>
+            <select id="sim-active" style="width:auto;padding:6px 10px;font-size:12.5px">
+              <option value="photo">실제 촬영 영역 (PHOTO)</option>
+              <option value="vf">뷰파인더 영역 (VF)</option>
+            </select>
+          </div>
+          <span style="font-size:12px;color:var(--muted)">프레임 밖 영역은 검게 표시됩니다.</span>
+        </div>
+      </section>
+
+      <div class="info-banner">
+        <strong>광학 모델 안내:</strong> 인스탁스 미니의 60mm는 실제 물리 초점거리이며, 필름 인화 면적(46×62mm, 대각 77.2mm)이 35mm 풀프레임(24×36mm, 대각 43.3mm)보다 훨씬 크므로 <strong>35mm 환산 약 33.6mm</strong>(대각 65.5°)의 광각 계열 화각이 됩니다. 박막 렌즈 근접 보정을 켜면 근거리(0.3~0.6m)에서 렌즈 경통 돌출에 따른 화각 축소(초점 브리딩)까지 반영합니다. 광축 간격과 시야율은 기종별 추정 기본값이며, 배경의 깊이별 시차는 단일 평면 모델로 근사합니다.
+      </div>
+    </div>
+
+    <!-- Right Controls Sidebar -->
+    <aside class="sim-sidebar">
+      <!-- Preset & Source -->
+      <section class="card">
+        <h3>카메라 포맷 &amp; 장면</h3>
+        <div class="ctrl-group">
+          <div class="ctrl-row">
+            <label for="sim-format">인스탁스 포맷 프리셋</label>
+            <select id="sim-format">
+              <option value="mini" selected>Instax Mini (60mm → 환산 33.6mm)</option>
+              <option value="square">Instax Square (65.75mm → 환산 32.4mm)</option>
+              <option value="wide">Instax Wide (95mm → 환산 35.2mm)</option>
+            </select>
+          </div>
+          <div class="action-group">
+            <label class="btn-file" style="flex:1">
+              내 사진 불러오기
+              <input id="sim-file" class="hidden" type="file" accept="image/*">
+            </label>
+            <button id="sim-demo">기본 모델</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Shooting Controls -->
+      <section class="card">
+        <h3>촬영 조건</h3>
+        <div class="ctrl-group">
+          <div class="ctrl-row">
+            <label>촬영 거리 <output id="sim-dist-out">2.00 m</output></label>
+            <input id="sim-dist" type="range" min="0.3" max="5" value="2" step="0.05">
+            <div class="quick-chips" id="dist-chips">
+              <button type="button" class="chip" data-dist="0.3">0.3m 근접</button>
+              <button type="button" class="chip" data-dist="0.5">0.5m</button>
+              <button type="button" class="chip" data-dist="1">1.0m</button>
+              <button type="button" class="chip active" data-dist="2">2.0m</button>
+              <button type="button" class="chip" data-dist="3">3.0m</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <label>카메라 방향</label>
+            <div class="seg-group" id="orient-seg">
+              <button type="button" class="seg-btn active" data-orient="0">세로 (기본)</button>
+              <button type="button" class="seg-btn" data-orient="1">가로 ↻</button>
+              <button type="button" class="seg-btn" data-orient="2">가로 ↺</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <label for="sim-correction">광축 보정 (시차 수렴 거리)</label>
+            <select id="sim-correction">
+              <option value="0">없음 (평행 광축)</option>
+              <option value="0.4">40cm에서 일치 (근접 보정 예시)</option>
+              <option value="1">1m에서 일치 (예시)</option>
+              <option value="2">2m에서 일치 (예시)</option>
+            </select>
+          </div>
+
+          <label class="check-row">
+            <input id="sim-thinlens" type="checkbox" checked>
+            <span><strong>박막 렌즈 근접 배율 보정</strong><br><small style="color:var(--muted)">근거리 촬영 시 렌즈 돌출로 화각이 좁아지는 현상 반영 (끄면 무한대 근사)</small></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Advanced Optics -->
+      <details class="adv-box" open>
+        <summary>세부 광학 · 시야율 설정</summary>
+        <div class="adv-body">
+          <div class="ctrl-row">
+            <label>가로 광축 간격 <output id="sim-bx-out">49 mm</output></label>
+            <input id="sim-bx" type="range" min="-80" max="80" value="49" step="1">
+          </div>
+          <div class="ctrl-row">
+            <label>세로 광축 간격 <output id="sim-by-out">48 mm</output></label>
+            <input id="sim-by" type="range" min="-80" max="80" value="48" step="1">
+          </div>
+          <div class="ctrl-row">
+            <label>가로 시야율 <output id="sim-covx-out">100%</output></label>
+            <input id="sim-covx" type="range" min="60" max="110" value="100" step="1">
+          </div>
+          <div class="ctrl-row">
+            <label>세로 시야율 <output id="sim-covy-out">100%</output></label>
+            <input id="sim-covy" type="range" min="60" max="110" value="100" step="1">
+            <div class="quick-chips">
+              <button type="button" class="chip" id="cov-100">100% (이론)</button>
+              <button type="button" class="chip" id="cov-85">85% (실측 근사)</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <label>프레임 배율 (수동 조절) <output id="sim-zoom-out">100%</output></label>
+            <input id="sim-zoom" type="range" min="25" max="100" value="100" step="1">
+            <small style="font-size:11.5px;color:var(--muted)">기본 모델은 100%가 실제 화각이며, 업로드 사진은 축척이 없으므로 여기서 조정합니다.</small>
+          </div>
+        </div>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<!-- ==================== TAB 2: REAL PHOTO CALIBRATION LOG ==================== -->
+<main id="panel-log" class="page" role="tabpanel" hidden>
+  <div class="log-header">
+    <div class="log-tag">INSTAX / CALIBRATION LOG</div>
+    <h1>인스탁스 시차 실측 기록기</h1>
+    <p>동일한 카메라 위치에서 촬영한 뷰파인더 시야와 실제 인화 결과를 거리별로 정리해 한 장의 PNG로 저장합니다.</p>
+  </div>
+
+  <section class="card">
+    <h2>1. 촬영 정보</h2>
+    <div class="fields">
+      <label class="field">촬영 거리 (cm) *
+        <input id="log-distance" type="number" min="0.1" max="100000" step="any" placeholder="예: 50" required>
+      </label>
+      <label class="field">카메라 모델
+        <input id="log-model" type="text" placeholder="예: Instax mini 12">
+      </label>
+      <label class="field">촬영 모드
+        <select id="log-mode">
+          <option>미기록</option>
+          <option>일반</option>
+          <option>근접 / 셀피</option>
+          <option>기타</option>
+        </select>
+      </label>
+      <label class="field">카메라 방향
+        <select id="log-orientation">
+          <option>미기록</option>
+          <option>세로</option>
+          <option>가로 (시계 방향 90°)</option>
+          <option>가로 (반시계 방향 90°)</option>
+          <option>거꾸로</option>
+        </select>
+      </label>
+      <label class="field wide">거리 측정 기준
+        <select id="log-reference">
+          <option>미기록</option>
+          <option>렌즈 전면 → 피사체 평면</option>
+          <option>카메라 본체 전면 → 피사체 평면</option>
+          <option>필름면 → 피사체 평면</option>
+        </select>
+      </label>
+      <label class="field wide">촬영 날짜
+        <input id="log-date" type="date">
+      </label>
+      <label class="field full">메모 (선택)
+        <textarea id="log-notes" rows="2" maxlength="180" placeholder="격자 간격, 뷰파인더 촬영 방법, 조명 등 (최대 180자)"></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 비교 이미지</h2>
+    <p style="font-size:12.5px;margin:0">원본 비율을 유지합니다. 필요할 때만 회전하거나 실제 보이는 테두리를 따라 자르세요.</p>
+    <div class="editors" id="log-editors"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. 기록 미리보기</h2>
+    <div class="preview-box">
+      <canvas id="log-out" width="2400" height="1850" aria-label="실측 기록 PNG 미리보기"></canvas>
+    </div>
+    <div class="log-footer">
+      <span id="log-status" role="status">거리와 사진 2장을 입력하세요.</span>
+      <button id="log-save" class="primary" disabled>한 장으로 PNG 저장</button>
+    </div>
+    <p style="font-size:12px;margin-top:8px">2400 × 1850 px · 모든 처리는 브라우저 내부에서만 이루어지며 서버로 전송되지 않습니다.</p>
+  </section>
+</main>
+
+<script>
+'use strict';
+
+/* ==================== TAB SWITCHING ==================== */
+(() => {
+  const tabs = [
+    ['tab-sim', 'panel-sim'],
+    ['tab-log', 'panel-log']
+  ];
+  for (const [btnId, panelId] of tabs) {
+    document.getElementById(btnId).addEventListener('click', () => {
+      for (const [b, p] of tabs) {
+        const active = b === btnId;
+        document.getElementById(b).setAttribute('aria-selected', String(active));
+        document.getElementById(p).hidden = !active;
+      }
+    });
+  }
+})();
+
+/* ==================== TAB 1: SIMULATION ==================== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const vf = $('sim-vf');
+  const photo = $('sim-photo');
+  const map = $('sim-map');
+
+  const FORMATS = {
+    mini:   { name: 'Mini',   fx: 46, fy: 62, f: 60,    bx: 49, by: 48 },
+    square: { name: 'Square', fx: 62, fy: 62, f: 65.75, bx: 45, by: 45 },
+    wide:   { name: 'Wide',   fx: 99, fy: 62, f: 95,    bx: 55, by: 42 }
+  };
+
+  const FF_DIAG = Math.hypot(36, 24); // 43.2666 mm (35mm full frame diagonal)
+  const SCALE = 400; // 400 px per meter (4 px per cm)
+
+  let src = null;
+  let isDemo = false;
+  let orientation = 0;
+  let center = { x: 0, y: 0 };
+  let g = null;
+  let drag = null;
+  let mapping = null;
+
+  function buildDemo() {
+    const c = document.createElement('canvas');
+    c.width = 2800;
+    c.height = 2600;
+    const x = c.getContext('2d');
+
+    const grad = x.createLinearGradient(0, 0, 0, 2600);
+    grad.addColorStop(0, '#b4d2db');
+    grad.addColorStop(0.5, '#e9e3ca');
+    grad.addColorStop(1, '#a3af85');
+    x.fillStyle = grad;
+    x.fillRect(0, 0, c.width, c.height);
+
+    const poly = (pts, color) => {
+      x.fillStyle = color;
+      x.beginPath();
+      pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b)));
+      x.closePath();
+      x.fill();
+    };
+    const oval = (a, b, rx, ry, color) => {
+      x.fillStyle = color;
+      x.beginPath();
+      x.ellipse(a, b, rx, ry, 0, 0, Math.PI * 2);
+      x.fill();
+    };
+    const line = (a, b, c2, d2, color, w) => {
+      x.strokeStyle = color;
+      x.lineWidth = w;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(a, b);
+      x.lineTo(c2, d2);
+      x.stroke();
+    };
+
+    poly([[0,1270],[300,820],[680,1100],[1040,690],[1470,1160],[1880,810],[2300,1130],[2800,740],[2800,1650],[0,1650]], '#8da99e');
+    x.fillStyle = '#b6c19a';
+    x.fillRect(0, 1390, 2800, 1210);
+    poly([[1080,1390],[1690,1390],[2350,2600],[360,2600]], '#d8c7a8');
+
+    for (const [a, b, r] of [[270,1080,175],[650,1200,120],[2130,1000,185],[2520,1260,140]]) {
+      x.fillStyle = '#74614b';
+      x.fillRect(a - 18, b, 36, 450);
+      oval(a, b, r, r * 0.9, '#68876c');
+      oval(a - r * 0.35, b - r * 0.2, r * 0.6, r * 0.6, '#799778');
+    }
+
+    const ground = 1640;
+    const people = [
+      {
+        cx: 1260, height: 170, name: '남성', female: false,
+        hair: '#2a2827', hairHi: '#474341', hairDark: '#1b1918',
+        skin: '#dfae8c', skinHi: '#ecc3a6', skinShadow: '#bd8766', skinBlush: 'rgba(196,112,92,0.16)',
+        lipTop: '#a86557', lipBot: '#be796a',
+        top: '#4b6277', topShadow: '#3a4e61', pants: '#39434c'
+      },
+      {
+        cx: 1540, height: 160, name: '여성', female: true,
+        hair: '#43322b', hairHi: '#644d42', hairDark: '#2c1f1a',
+        skin: '#ecc2a6', skinHi: '#f6d5be', skinShadow: '#cb9a7c', skinBlush: 'rgba(218,125,114,0.22)',
+        lipTop: '#b96963', lipBot: '#cf7f79',
+        top: '#bf8b79', topShadow: '#a37160', pants: '#64796f'
+      }
+    ];
+
+    for (const p of people) {
+      const h = p.height * 4;
+      oval(p.cx, ground + 4, 105, 15, '#b4a589');
+      x.save();
+      x.translate(p.cx, ground - h);
+      x.scale(h, h);
+
+      const shoulder = p.female ? 0.102 : 0.118;
+      const waistW = p.female ? 0.082 : 0.094;
+      const hipW = p.female ? 0.104 : 0.100;
+      const crotchY = p.female ? 0.540 : 0.535;
+      const armX1 = p.female ? 0.108 : 0.124;
+      const armX2 = p.female ? 0.116 : 0.129;
+
+      // Back hair behind shoulders/neck for female
+      if (p.female) {
+        x.fillStyle = p.hairDark;
+        x.beginPath();
+        x.moveTo(-0.056, 0.045);
+        x.bezierCurveTo(-0.078, 0.085, -0.080, 0.165, -0.068, 0.228);
+        x.bezierCurveTo(-0.044, 0.242, 0.044, 0.242, 0.068, 0.228);
+        x.bezierCurveTo(0.080, 0.165, 0.078, 0.085, 0.056, 0.045);
+        x.closePath();
+        x.fill();
+      }
+
+      // Pelvis & Legs (Korean adult avg: crotch at ~46% from ground, hip width ~33-34cm)
+      x.fillStyle = p.pants;
+      x.beginPath();
+      x.moveTo(-hipW * 0.94, 0.475);
+      x.lineTo(hipW * 0.94, 0.475);
+      x.quadraticCurveTo(hipW * 1.04, 0.515, hipW * 0.98, crotchY + 0.02);
+      x.lineTo(-hipW * 0.98, crotchY + 0.02);
+      x.quadraticCurveTo(-hipW * 1.04, 0.515, -hipW * 0.94, 0.475);
+      x.closePath();
+      x.fill();
+
+      for (const s of [-1, 1]) {
+        const outerHip = hipW * 0.98;
+        const innerGap = 0.008;
+        const kneeOuter = p.female ? 0.076 : 0.080;
+        const kneeInner = p.female ? 0.018 : 0.018;
+        const ankleOuter = p.female ? 0.062 : 0.067;
+        const ankleInner = p.female ? 0.020 : 0.020;
+        poly([
+          [s * innerGap, crotchY - 0.005],
+          [s * outerHip, crotchY - 0.005],
+          [s * kneeOuter, 0.745],
+          [s * ankleOuter, 0.962],
+          [s * ankleInner, 0.962],
+          [s * kneeInner, 0.748]
+        ], p.pants);
+        // Shoes (sole bottom at exact y = 1.000)
+        oval(s * ((ankleOuter + ankleInner) / 2 + 0.004), 0.981, 0.036, 0.019, '#343e40');
+      }
+
+      // Arms & hands (elbow near waist y=0.375, wrist near hip y=0.525, fingertips mid-thigh y=0.60)
+      for (const s of [-1, 1]) {
+        const sleeveW = p.female ? 0.037 : 0.044;
+        const foreW = p.female ? 0.025 : 0.030;
+        line(s * (shoulder * 0.90), 0.205, s * armX1, 0.372, p.top, sleeveW);
+        line(s * armX1, 0.372, s * armX2, 0.526, p.skin, foreW);
+        oval(s * armX2, 0.562, p.female ? 0.0135 : 0.0155, p.female ? 0.034 : 0.036, p.skin);
+      }
+
+      // Torso (anatomical shoulder slope, waist taper, natural hip hem)
+      x.fillStyle = p.top;
+      x.beginPath();
+      x.moveTo(-0.042, 0.162);
+      x.lineTo(0.042, 0.162);
+      x.quadraticCurveTo(shoulder * 0.85, 0.172, shoulder, 0.194);
+      x.bezierCurveTo(shoulder * 0.98, 0.285, waistW * 1.02, 0.355, waistW, 0.405);
+      x.quadraticCurveTo(hipW * 0.96, 0.465, hipW * 0.96, 0.512);
+      x.lineTo(-hipW * 0.96, 0.512);
+      x.quadraticCurveTo(-hipW * 0.96, 0.465, -waistW, 0.405);
+      x.bezierCurveTo(-waistW * 1.02, 0.355, -shoulder * 0.98, 0.285, -shoulder, 0.194);
+      x.quadraticCurveTo(-shoulder * 0.85, 0.172, -0.042, 0.162);
+      x.closePath();
+      x.fill();
+
+      // Collar trim
+      x.strokeStyle = p.topShadow;
+      x.lineWidth = 0.005;
+      x.beginPath();
+      x.moveTo(-0.036, 0.163);
+      x.quadraticCurveTo(0, 0.192, 0.036, 0.163);
+      x.stroke();
+
+      // Neck with trapezius curve & chin cast shadow
+      const neckW = p.female ? 0.021 : 0.026;
+      x.fillStyle = p.skin;
+      x.beginPath();
+      x.moveTo(-neckW, 0.122);
+      x.lineTo(neckW, 0.122);
+      x.quadraticCurveTo(neckW * 1.15, 0.154, 0.036, 0.166);
+      x.quadraticCurveTo(0, 0.186, -0.036, 0.166);
+      x.quadraticCurveTo(-neckW * 1.15, 0.154, -neckW, 0.122);
+      x.closePath();
+      x.fill();
+
+      // Soft cast shadow under chin onto neck
+      const neckGrad = x.createLinearGradient(0, 0.128, 0, 0.156);
+      neckGrad.addColorStop(0, 'rgba(92, 54, 34, 0.36)');
+      neckGrad.addColorStop(1, 'rgba(92, 54, 34, 0)');
+      x.fillStyle = neckGrad;
+      x.beginPath();
+      x.ellipse(0, 0.137, neckW * 1.05, 0.017, 0, 0, Math.PI * 2);
+      x.fill();
+
+      // Ears (between brow & nose base)
+      const headW = p.female ? 0.044 : 0.048;
+      for (const s of [-1, 1]) {
+        x.fillStyle = p.skin;
+        x.beginPath();
+        x.ellipse(s * (headW - 0.001), 0.088, 0.0072, 0.0145, s * 0.14, 0, Math.PI * 2);
+        x.fill();
+        x.strokeStyle = p.skinShadow;
+        x.lineWidth = 0.0016;
+        x.beginPath();
+        x.arc(s * (headW - 0.001), 0.088, 0.0045, s > 0 ? -0.9 : Math.PI - 0.9, s > 0 ? 1.0 : Math.PI + 1.0);
+        x.stroke();
+      }
+
+      // Sculpted head & jawline path
+      const drawFacePath = () => {
+        x.beginPath();
+        x.moveTo(0, 0.012);
+        x.bezierCurveTo(headW * 0.92, 0.012, headW * 1.03, 0.040, headW * 0.98, 0.076);
+        if (p.female) {
+          x.bezierCurveTo(headW * 0.94, 0.106, headW * 0.68, 0.130, headW * 0.24, 0.140);
+          x.quadraticCurveTo(0, 0.144, -headW * 0.24, 0.140);
+          x.bezierCurveTo(-headW * 0.68, 0.130, -headW * 0.94, 0.106, -headW * 0.98, 0.076);
+        } else {
+          x.bezierCurveTo(headW * 0.96, 0.104, headW * 0.78, 0.126, headW * 0.34, 0.140);
+          x.quadraticCurveTo(0, 0.145, -headW * 0.34, 0.140);
+          x.bezierCurveTo(-headW * 0.78, 0.126, -headW * 0.96, 0.104, -headW * 0.98, 0.076);
+        }
+        x.bezierCurveTo(-headW * 1.03, 0.040, -headW * 0.92, 0.012, 0, 0.012);
+        x.closePath();
+      };
+
+      // Base face fill with soft 3D radial shading
+      drawFacePath();
+      const faceGrad = x.createRadialGradient(-0.008, 0.068, 0.008, 0, 0.080, 0.078);
+      faceGrad.addColorStop(0, p.skinHi);
+      faceGrad.addColorStop(0.62, p.skin);
+      faceGrad.addColorStop(1, p.skinShadow);
+      x.fillStyle = faceGrad;
+      x.fill();
+
+      // Clip interior facial shading & blush inside face contour
+      x.save();
+      drawFacePath();
+      x.clip();
+      // Subtle cheek blush
+      for (const s of [-1, 1]) {
+        const blush = x.createRadialGradient(s * 0.025, 0.096, 0.001, s * 0.025, 0.096, 0.018);
+        blush.addColorStop(0, p.skinBlush);
+        blush.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = blush;
+        x.fillRect(-0.06, 0.07, 0.12, 0.05);
+      }
+      // Forehead / temple soft shadow from hair
+      const topShadow = x.createLinearGradient(0, 0.024, 0, 0.052);
+      topShadow.addColorStop(0, 'rgba(72, 42, 26, 0.20)');
+      topShadow.addColorStop(1, 'rgba(72, 42, 26, 0)');
+      x.fillStyle = topShadow;
+      x.fillRect(-0.06, 0.01, 0.12, 0.05);
+      x.restore();
+
+      // Eyebrows
+      const eyeX = p.female ? 0.0195 : 0.0205;
+      const eyeY = 0.079;
+      for (const s of [-1, 1]) {
+        x.strokeStyle = p.hair;
+        x.lineCap = 'round';
+        x.lineWidth = p.female ? 0.0028 : 0.0040;
+        x.beginPath();
+        x.moveTo(s * (eyeX - 0.0105), 0.0665);
+        x.quadraticCurveTo(s * (eyeX + 0.001), p.female ? 0.0628 : 0.0642, s * (eyeX + 0.012), 0.0672);
+        x.stroke();
+      }
+
+      // Realistic Eyes (almond sclera, iris, pupil, catchlight, lids)
+      for (const s of [-1, 1]) {
+        const ex = s * eyeX;
+        const ew = p.female ? 0.0094 : 0.0090;
+        const eh = p.female ? 0.0048 : 0.0041;
+
+        // Soft eye socket / lower lid shadow
+        x.fillStyle = 'rgba(128, 82, 58, 0.14)';
+        x.beginPath();
+        x.ellipse(ex, eyeY + 0.0012, ew * 1.15, eh * 1.45, 0, 0, Math.PI * 2);
+        x.fill();
+
+        // Sclera (almond shape)
+        x.save();
+        x.beginPath();
+        x.moveTo(ex - ew, eyeY + 0.0004);
+        x.quadraticCurveTo(ex, eyeY - eh * 1.35, ex + ew, eyeY + 0.0002);
+        x.quadraticCurveTo(ex, eyeY + eh * 1.15, ex - ew, eyeY + 0.0004);
+        x.closePath();
+        x.fillStyle = '#f6f3ef';
+        x.fill();
+        x.clip();
+
+        // Subtle shadow at top of sclera from upper eyelid
+        x.fillStyle = 'rgba(40, 28, 22, 0.14)';
+        x.fillRect(ex - ew, eyeY - eh * 1.5, ew * 2, eh * 0.72);
+
+        // Iris
+        const ir = p.female ? 0.0046 : 0.0042;
+        x.fillStyle = '#241813';
+        x.beginPath();
+        x.arc(ex, eyeY + 0.0001, ir, 0, Math.PI * 2);
+        x.fill();
+
+        x.fillStyle = '#4a3326';
+        x.beginPath();
+        x.arc(ex, eyeY + 0.0003, ir * 0.78, 0, Math.PI * 2);
+        x.fill();
+
+        // Pupil
+        x.fillStyle = '#120c0a';
+        x.beginPath();
+        x.arc(ex, eyeY + 0.0001, ir * 0.44, 0, Math.PI * 2);
+        x.fill();
+
+        // Crisp catchlight
+        x.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        x.beginPath();
+        x.arc(ex - 0.0014, eyeY - 0.0013, 0.0012, 0, Math.PI * 2);
+        x.fill();
+        x.restore();
+
+        // Upper lash line
+        x.strokeStyle = '#231915';
+        x.lineWidth = p.female ? 0.0022 : 0.0017;
+        x.lineCap = 'round';
+        x.beginPath();
+        x.moveTo(ex - ew * 1.02, eyeY + 0.0004);
+        x.quadraticCurveTo(ex, eyeY - eh * 1.42, ex + ew * 1.04, eyeY + 0.0001);
+        x.stroke();
+
+        // Subtle upper eyelid crease
+        x.strokeStyle = 'rgba(115, 72, 48, 0.36)';
+        x.lineWidth = 0.0010;
+        x.beginPath();
+        x.moveTo(ex - ew * 0.82, eyeY - eh * 0.75);
+        x.quadraticCurveTo(ex, eyeY - eh * 1.85, ex + ew * 0.85, eyeY - eh * 0.75);
+        x.stroke();
+      }
+
+      // Nose (soft side bridge shadow, highlight, tip & subtle nostrils)
+      x.strokeStyle = 'rgba(126, 80, 54, 0.28)';
+      x.lineWidth = 0.0015;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(0.0032, 0.077);
+      x.quadraticCurveTo(0.0044, 0.091, 0.0062, 0.099);
+      x.stroke();
+
+      // Subtle nose bridge highlight
+      x.strokeStyle = 'rgba(255, 244, 234, 0.45)';
+      x.lineWidth = 0.0018;
+      x.beginPath();
+      x.moveTo(-0.0008, 0.078);
+      x.lineTo(-0.0005, 0.097);
+      x.stroke();
+
+      // Nose tip shadow & nostrils
+      x.fillStyle = 'rgba(118, 72, 48, 0.24)';
+      x.beginPath();
+      x.ellipse(0, 0.1025, 0.0072, 0.0026, 0, 0, Math.PI * 2);
+      x.fill();
+      for (const s of [-1, 1]) {
+        oval(s * 0.0045, 0.1018, 0.0020, 0.0011, 'rgba(90, 50, 32, 0.45)');
+      }
+
+      // Lips & natural gentle smile
+      const mouthY = 0.1175;
+      const mouthW = p.female ? 0.0138 : 0.0150;
+      // Upper lip with Cupid's bow
+      x.fillStyle = p.lipTop;
+      x.beginPath();
+      x.moveTo(-mouthW, mouthY);
+      x.quadraticCurveTo(-mouthW * 0.42, mouthY - 0.0042, 0, mouthY - 0.0022);
+      x.quadraticCurveTo(mouthW * 0.42, mouthY - 0.0042, mouthW, mouthY);
+      x.quadraticCurveTo(0, mouthY + 0.0018, -mouthW, mouthY);
+      x.closePath();
+      x.fill();
+
+      // Lower lip
+      x.fillStyle = p.lipBot;
+      x.beginPath();
+      x.moveTo(-mouthW * 0.92, mouthY + 0.0004);
+      x.quadraticCurveTo(0, mouthY + 0.0082, mouthW * 0.92, mouthY + 0.0004);
+      x.quadraticCurveTo(0, mouthY + 0.0018, -mouthW * 0.92, mouthY + 0.0004);
+      x.closePath();
+      x.fill();
+
+      // Subtle lower lip highlight
+      x.fillStyle = 'rgba(255, 236, 228, 0.34)';
+      x.beginPath();
+      x.ellipse(0, mouthY + 0.0036, mouthW * 0.36, 0.0014, 0, 0, Math.PI * 2);
+      x.fill();
+
+      // Mouth center line
+      x.strokeStyle = 'rgba(92, 46, 38, 0.55)';
+      x.lineWidth = 0.0012;
+      x.beginPath();
+      x.moveTo(-mouthW, mouthY);
+      x.quadraticCurveTo(0, mouthY + 0.0022, mouthW, mouthY);
+      x.stroke();
+
+      // Subtle chin shadow beneath lower lip
+      x.fillStyle = 'rgba(115, 72, 48, 0.16)';
+      x.beginPath();
+      x.ellipse(0, mouthY + 0.0096, 0.0075, 0.0018, 0, 0, Math.PI * 2);
+      x.fill();
+
+      // Front Hair (top at y = 0.000 to preserve exact standing height)
+      if (p.female) {
+        // Crown & side-framing layered hair
+        x.fillStyle = p.hair;
+        x.beginPath();
+        x.moveTo(0, 0.000);
+        x.bezierCurveTo(0.044, 0.000, 0.066, 0.032, 0.066, 0.088);
+        x.bezierCurveTo(0.066, 0.145, 0.072, 0.188, 0.060, 0.222);
+        x.bezierCurveTo(0.048, 0.214, 0.044, 0.172, 0.044, 0.115);
+        x.bezierCurveTo(0.044, 0.072, 0.035, 0.048, 0.014, 0.034);
+        // Soft parted bangs
+        x.quadraticCurveTo(-0.008, 0.044, -0.028, 0.056);
+        x.bezierCurveTo(-0.040, 0.072, -0.044, 0.095, -0.044, 0.125);
+        x.bezierCurveTo(-0.044, 0.175, -0.048, 0.214, -0.060, 0.222);
+        x.bezierCurveTo(-0.072, 0.188, -0.066, 0.145, -0.066, 0.088);
+        x.bezierCurveTo(-0.066, 0.032, -0.044, 0.000, 0, 0.000);
+        x.closePath();
+        x.fill();
+
+        // Soft wispy bangs & hair sheen
+        x.strokeStyle = p.hairHi;
+        x.lineWidth = 0.0024;
+        x.lineCap = 'round';
+        x.beginPath();
+        x.moveTo(-0.030, 0.018);
+        x.quadraticCurveTo(0.002, 0.008, 0.034, 0.022);
+        x.stroke();
+      } else {
+        // Modern textured short male hair with natural sideburns
+        x.fillStyle = p.hair;
+        x.beginPath();
+        x.moveTo(-0.046, 0.078);
+        x.bezierCurveTo(-0.054, 0.050, -0.056, 0.016, -0.024, 0.003);
+        x.bezierCurveTo(0.004, -0.002, 0.038, 0.002, 0.051, 0.024);
+        x.bezierCurveTo(0.056, 0.042, 0.053, 0.064, 0.046, 0.078);
+        x.lineTo(0.043, 0.066);
+        x.bezierCurveTo(0.041, 0.044, 0.024, 0.036, 0.006, 0.044);
+        x.bezierCurveTo(-0.012, 0.036, -0.034, 0.044, -0.043, 0.066);
+        x.closePath();
+        x.fill();
+
+        // Subtle hair volume highlight
+        x.strokeStyle = p.hairHi;
+        x.lineWidth = 0.0026;
+        x.lineCap = 'round';
+        x.beginPath();
+        x.moveTo(-0.026, 0.016);
+        x.quadraticCurveTo(0.004, 0.008, 0.030, 0.020);
+        x.stroke();
+      }
+
+      x.restore();
+    }
+
+    const rx = 1740;
+    line(rx, ground, rx, ground - 180 * 4, '#445b55', 3);
+    x.font = '24px system-ui,sans-serif';
+    x.fillStyle = '#344e47';
+    x.textAlign = 'left';
+    for (let cm = 0; cm <= 180; cm += 10) {
+      const y = ground - cm * 4;
+      line(rx, y, rx + (cm % 20 === 0 ? 30 : 15), y, '#445b55', 2);
+      if (cm % 20 === 0) x.fillText(String(cm), rx + 38, y + 8);
+    }
+    x.fillText('cm', rx + 38, ground - 180 * 4 + 8);
+
+    x.textAlign = 'center';
+    for (const p of people) {
+      x.fillStyle = '#f5f1e6';
+      x.fillRect(p.cx - 104, ground + 20, 208, 46);
+      x.fillStyle = '#33483f';
+      x.font = 'bold 27px system-ui,sans-serif';
+      x.fillText(`${p.name} ${p.height} cm`, p.cx, ground + 51);
+    }
+    return c;
+  }
+
+  function deg(rad) { return rad * 180 / Math.PI; }
+
+  function calc() {
+    const fmt = FORMATS[$('sim-format').value];
+    const d = +$('sim-dist').value; // meters
+    const bx = +$('sim-bx').value;  // mm
+    const by = +$('sim-by').value;  // mm
+    const z = +$('sim-zoom').value / 100;
+    const o = orientation;
+    const c = +$('sim-correction').value; // meters (0 = parallel)
+    const thin = $('sim-thinlens').checked;
+
+    let fx = fmt.fx, fy = fmt.fy;
+    let sx = bx, sy = -by;
+    if (o === 1) { [fx, fy] = [fy, fx]; [sx, sy] = [-sy, sx]; }
+    if (o === 2) { [fx, fy] = [fy, fx]; [sx, sy] = [sy, -sx]; }
+
+    const dMm = d * 1000;
+    // Thin-lens magnification m = f / (u - f) -> subject span = (u - f) * film / f
+    const dEffMm = thin ? Math.max(20, dMm - fmt.f) : dMm;
+    const spanXmm = dEffMm * fx / fmt.f;
+    const spanYmm = dEffMm * fy / fmt.f;
+
+    // 35mm full-frame equivalent focal length (diagonal basis)
+    const filmDiag = Math.hypot(fmt.fx, fmt.fy);
+    const eq35 = fmt.f * (FF_DIAG / filmDiag);
+
+    // Effective FOV at distance d & Infinity FOV
+    const fovX = deg(2 * Math.atan(spanXmm / (2 * dMm)));
+    const fovY = deg(2 * Math.atan(spanYmm / (2 * dMm)));
+    const fovD = deg(2 * Math.atan(Math.hypot(spanXmm, spanYmm) / (2 * dMm)));
+    const fovDInf = deg(2 * Math.atan(filmDiag / (2 * fmt.f)));
+
+    // Parallax physical offset on subject plane (mm)
+    const convFactor = c > 0 ? (1 - d / c) : 1;
+    const shiftXmm = sx * convFactor;
+    const shiftYmm = sy * convFactor;
+
+    // Parallax as fraction of frame size
+    const dx = shiftXmm / spanXmm;
+    const dy = shiftYmm / spanYmm;
+
+    let cx = +$('sim-covx').value / 100;
+    let cy = +$('sim-covy').value / 100;
+    if (o) [cx, cy] = [cy, cx];
+
+    const w = (isDemo ? (spanXmm / 1000) * SCALE : Math.min(src.width, src.height * fx / fy)) * z;
+    const h = w * fy / fx;
+
+    return {
+      fmt, fx, fy, w, h, cx, cy, dx, dy,
+      px: dx * w / (isDemo ? z : 1),
+      py: dy * h / (isDemo ? z : 1),
+      d, bx, by, z, o, thin,
+      eq35, fovX, fovY, fovD, fovDInf,
+      spanXcm: (spanXmm / 10) * z,
+      spanYcm: (spanYmm / 10) * z,
+      shiftXcm: shiftXmm / 10,
+      shiftYcm: shiftYmm / 10
+    };
+  }
+
+  function frame(which) {
+    return {
+      x: center.x - (which === 'photo' ? g.px : 0),
+      y: center.y - (which === 'photo' ? g.py : 0),
+      w: g.w * (which === 'vf' ? g.cx : 1),
+      h: g.h * (which === 'vf' ? g.cy : 1)
+    };
+  }
+
+  function drawView(c, which) {
+    const r = frame(which);
+    const maxSide = 620;
+    const scaleBase = maxSide / Math.max(g.fx, g.fy);
+    const W = Math.max(60, Math.round(g.fx * scaleBase * (which === 'vf' ? g.cx : 1)));
+    const H = Math.max(60, Math.round(g.fy * scaleBase * (which === 'vf' ? g.cy : 1)));
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    }
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#141817';
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(
+      src,
+      (r.w / 2 - r.x) * W / r.w,
+      (r.h / 2 - r.y) * H / r.h,
+      src.width * W / r.w,
+      src.height * H / r.h
+    );
+  }
+
+  function drawMap() {
+    const W = 860;
+    const H = Math.max(180, Math.min(360, Math.round(W * src.height / src.width)));
+    map.width = W;
+    map.height = H;
+    const ctx = map.getContext('2d');
+    ctx.fillStyle = '#1d2422';
+    ctx.fillRect(0, 0, W, H);
+
+    const scale = Math.min((W - 28) / src.width, (H - 28) / src.height);
+    const ox = (W - src.width * scale) / 2;
+    const oy = (H - src.height * scale) / 2;
+    mapping = { scale, ox, oy };
+    ctx.drawImage(src, ox, oy, src.width * scale, src.height * scale);
+
+    for (const [which, color, fill] of [
+      ['vf', '#28c99a', 'rgba(40,201,154,0.08)'],
+      ['photo', '#e68a38', 'rgba(230,138,56,0.08)']
+    ]) {
+      const r = frame(which);
+      const x = ox + (r.x - r.w / 2) * scale;
+      const y = oy + (r.y - r.h / 2) * scale;
+      const rw = r.w * scale;
+      const rh = r.h * scale;
+
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, rw, rh);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(which === 'vf' ? [7, 4] : []);
+      ctx.strokeRect(x, y, rw, rh);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(ox + r.x * scale, oy + r.y * scale, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tag = which === 'vf' ? 'VF' : 'PHOTO';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      const tw = ctx.measureText(tag).width + 10;
+      const tx = Math.max(4, Math.min(W - tw - 4, x + 4));
+      const ty = Math.max(4, Math.min(H - 22, y + 4));
+      ctx.fillStyle = 'rgba(20, 26, 24, 0.78)';
+      ctx.fillRect(tx, ty, tw, 18);
+      ctx.fillStyle = color;
+      ctx.fillText(tag, tx + 5, ty + 13);
+    }
+  }
+
+  function render() {
+    if (!src) return;
+    g = calc();
+
+    $('sim-dist-out').textContent = g.d.toFixed(2) + ' m';
+    $('sim-bx-out').textContent = g.bx + ' mm';
+    $('sim-by-out').textContent = g.by + ' mm';
+    $('sim-zoom-out').textContent = Math.round(g.z * 100) + '%';
+    $('sim-covx-out').textContent = $('sim-covx').value + '%';
+    $('sim-covy-out').textContent = $('sim-covy').value + '%';
+
+    // Update top pill & metric cards
+    $('top-opt-pill').textContent = `${g.fmt.name} · ${g.fmt.f}mm (35mm 환산 ${g.eq35.toFixed(1)}mm)`;
+    $('m-eq35').textContent = `${g.eq35.toFixed(1)} mm`;
+    $('m-lens-sub').textContent = `실제 ${g.fmt.f}mm · 필름 ${g.fx}×${g.fy}mm`;
+    $('m-fov').textContent = `${g.fovX.toFixed(1)}° × ${g.fovY.toFixed(1)}°`;
+    $('m-fov-sub').textContent = `대각 ${g.fovD.toFixed(1)}°` + (g.thin ? ` (무한대 ${g.fovDInf.toFixed(1)}°)` : ' (무한대 근사)');
+
+    if (isDemo) {
+      $('m-span').textContent = `${g.spanXcm.toFixed(1)} × ${g.spanYcm.toFixed(1)} cm`;
+      $('m-span-sub').textContent = `거리 ${g.d.toFixed(2)}m · 배율 ${Math.round(g.z * 100)}%`;
+    } else {
+      $('m-span').textContent = `수동 ${Math.round(g.z * 100)}%`;
+      $('m-span-sub').textContent = '업로드 사진 (실척 미지정)';
+    }
+
+    const dir = (n, pos, neg) => Math.abs(n) < 0.0005 ? '0%' : `${n > 0 ? pos : neg} ${(Math.abs(n) * 100).toFixed(1)}%`;
+    $('m-shift').textContent = `${dir(g.px / g.w, '우', '좌')} · ${dir(g.py / g.h, '하', '상')}`;
+    $('m-shift-sub').textContent = `물리 편차 ${Math.abs(g.shiftXcm).toFixed(1)} × ${Math.abs(g.shiftYcm).toFixed(1)} cm`;
+
+    // Sync distance chip highlight
+    document.querySelectorAll('#dist-chips .chip').forEach(btn => {
+      btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.dist) - g.d) < 0.001);
+    });
+
+    drawView(vf, 'vf');
+    drawView(photo, 'photo');
+    drawMap();
+  }
+
+  function setSource(s, demoMode = false, label = '') {
+    src = s;
+    isDemo = demoMode;
+    center = { x: s.width / 2, y: demoMode ? 1300 : s.height / 2 };
+    $('sim-zoom').value = demoMode ? 100 : 72;
+    $('sim-mode-badge').textContent = demoMode
+      ? '기본 모델 (남성 170cm · 여성 160cm)'
+      : `업로드 이미지: ${label || '사용자 사진'}`;
+    render();
+  }
+
+  function point(c, e) {
+    const b = c.getBoundingClientRect();
+    return {
+      x: (e.clientX - b.left) * c.width / b.width,
+      y: (e.clientY - b.top) * c.height / b.height
+    };
+  }
+
+  function attach(c, kind) {
+    c.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const p = point(c, e);
+      let which = kind;
+      if (kind === 'map') {
+        const sx = (p.x - mapping.ox) / mapping.scale;
+        const sy = (p.y - mapping.oy) / mapping.scale;
+        const hits = ['vf', 'photo'].filter(k => {
+          const r = frame(k);
+          return Math.abs(sx - r.x) <= r.w / 2 && Math.abs(sy - r.y) <= r.h / 2;
+        });
+        which = hits.length === 1 ? hits[0] : $('sim-active').value;
+        if (!hits.length) {
+          center.x = sx + (which === 'photo' ? g.px : 0);
+          center.y = sy + (which === 'photo' ? g.py : 0);
+          render();
+        }
+      }
+      drag = { c, kind, which, id: e.pointerId, p, x: center.x, y: center.y };
+      c.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    c.addEventListener('pointermove', e => {
+      if (!drag || drag.c !== c || drag.id !== e.pointerId) return;
+      const p = point(c, e);
+      const dx = p.x - drag.p.x;
+      const dy = p.y - drag.p.y;
+      if (kind === 'map') {
+        center.x = drag.x + dx / mapping.scale;
+        center.y = drag.y + dy / mapping.scale;
+      } else {
+        const r = frame(kind);
+        center.x = drag.x - dx * r.w / c.width;
+        center.y = drag.y - dy * r.h / c.height;
+      }
+      center.x = Math.max(-g.w / 2, Math.min(src.width + g.w / 2, center.x));
+      center.y = Math.max(-g.h / 2, Math.min(src.height + g.h / 2, center.y));
+      render();
+    });
+
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      c.addEventListener(ev, e => {
+        if (drag && drag.id === e.pointerId) drag = null;
+      });
+    }
+  }
+
+  attach(vf, 'vf');
+  attach(photo, 'photo');
+  attach(map, 'map');
+
+  function onParamChange() {
+    const before = src && $('sim-active').value === 'photo' ? frame('photo') : null;
+    if (before) {
+      const next = calc();
+      center.x = before.x + next.px;
+      center.y = before.y + next.py;
+    }
+    render();
+  }
+
+  for (const id of ['sim-dist', 'sim-bx', 'sim-by', 'sim-zoom', 'sim-correction', 'sim-covx', 'sim-covy', 'sim-thinlens']) {
+    $(id).addEventListener('input', onParamChange);
+  }
+
+  $('sim-format').addEventListener('change', () => {
+    const fmt = FORMATS[$('sim-format').value];
+    $('sim-bx').value = fmt.bx;
+    $('sim-by').value = fmt.by;
+    onParamChange();
+  });
+
+  document.querySelectorAll('#dist-chips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('sim-dist').value = btn.dataset.dist;
+      onParamChange();
+    });
+  });
+
+  document.querySelectorAll('#orient-seg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      orientation = Number(btn.dataset.orient);
+      document.querySelectorAll('#orient-seg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      onParamChange();
+    });
+  });
+
+  $('cov-100').addEventListener('click', () => {
+    $('sim-covx').value = 100;
+    $('sim-covy').value = 100;
+    onParamChange();
+  });
+  $('cov-85').addEventListener('click', () => {
+    $('sim-covx').value = 85;
+    $('sim-covy').value = 85;
+    onParamChange();
+  });
+
+  $('sim-grid-btn').addEventListener('click', () => {
+    const grid = $('sim-vf-grid');
+    const showing = grid.classList.toggle('hidden') === false;
+    $('sim-grid-btn').classList.toggle('active', showing);
+  });
+
+  $('sim-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      setSource(img, false, file.name);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert('이미지를 열 수 없습니다. JPG, PNG, WebP 등을 사용해 주세요.');
+    };
+    img.src = url;
+  });
+
+  $('sim-reset').addEventListener('click', () => {
+    center = { x: src.width / 2, y: isDemo ? 1300 : src.height / 2 };
+    render();
+  });
+
+  $('sim-demo').addEventListener('click', () => {
+    $('sim-file').value = '';
+    setSource(buildDemo(), true);
+  });
+
+  function saveCanvas(c, name, printBorder) {
+    let out = c;
+    if (printBorder) {
+      out = document.createElement('canvas');
+      const b = 22;
+      out.width = c.width + b * 2;
+      out.height = c.height + b * 2 + 58;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#fcfcfb';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(c, b, b);
+    }
+    out.toBlob(blob => {
+      if (!blob) return;
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1500);
+    }, 'image/png');
+  }
+
+  $('sim-save-photo').addEventListener('click', () => saveCanvas(photo, `instax-${g.fmt.name.toLowerCase()}-print.png`, true));
+  $('sim-save-vf').addEventListener('click', () => saveCanvas(vf, `instax-${g.fmt.name.toLowerCase()}-viewfinder.png`, false));
+
+  $('sim-save-both').addEventListener('click', () => {
+    const c = document.createElement('canvas');
+    c.width = 1800;
+    c.height = 1480;
+    const t = c.getContext('2d');
+    t.fillStyle = '#ffffff';
+    t.fillRect(0, 0, c.width, c.height);
+    t.fillStyle = '#1f624c';
+    t.fillRect(0, 0, c.width, 14);
+
+    const label = (txt, x, y, size = 30, color = '#1d2b26', bold = false) => {
+      t.fillStyle = color;
+      t.font = `${bold ? '700' : '400'} ${size}px system-ui, sans-serif`;
+      t.fillText(txt, x, y);
+    };
+
+    const orientNames = ['세로 (기본)', '가로 (시계 방향 90°)', '가로 (반시계 방향 90°)'];
+    label(`INSTAX ${g.fmt.name.toUpperCase()} / 시차 · 화각 시뮬레이션`, 55, 78, 34, '#1f624c', true);
+    label(`${Math.round(g.d * 100)} cm`, 55, 165, 68, '#1d2b26', true);
+    label(`렌즈: ${g.fmt.f}mm (${g.fx}×${g.fy}mm 필름 · 35mm 환산 ${g.eq35.toFixed(1)}mm)   |   화각: ${g.fovX.toFixed(1)}° × ${g.fovY.toFixed(1)}° (대각 ${g.fovD.toFixed(1)}°)`, 55, 228, 27);
+    label(`광축 간격: ${g.bx} / ${g.by} mm   |   시야율: ${$('sim-covx').value}% / ${$('sim-covy').value}%   |   방향: ${orientNames[g.o]}`, 55, 272, 26, '#55645e');
+    label(`광축 보정: ${$('sim-correction').selectedOptions[0].text}   |   근접 배율 보정: ${g.thin ? '박막 렌즈 적용' : '무한대 근사'}`, 55, 312, 24, '#55645e');
+
+    for (const [i, cv, title] of [[0, vf, '뷰파인더 시야'], [1, photo, '예측 인화 결과']]) {
+      const x = 55 + i * 855;
+      label(title, x, 378, 34, i ? '#b35e17' : '#1f624c', true);
+      const W = 835, H = 980;
+      const k = Math.min(W / cv.width, H / cv.height);
+      t.fillStyle = '#eff2ef';
+      t.fillRect(x, 402, W, H);
+      t.drawImage(cv, x + (W - cv.width * k) / 2, 402 + (H - cv.height * k) / 2, cv.width * k, cv.height * k);
+    }
+
+    const foot = (isDemo ? `기준 모델 170 / 160 cm · 촬영 범위 ${g.spanXcm.toFixed(1)} × ${g.spanYcm.toFixed(1)} cm · ` : '') +
+      `프레임 ${Math.round(g.z * 100)}% · 물리 시차 ${Math.abs(g.shiftXcm).toFixed(1)} × ${Math.abs(g.shiftYcm).toFixed(1)} cm`;
+    label(foot, 55, 1438, 25, '#55645e');
+    saveCanvas(c, `instax_${g.fmt.name.toLowerCase()}_sim_${Math.round(g.d * 100)}cm.png`, false);
+  });
+
+  setSource(buildDemo(), true);
+})();
+
+/* ==================== TAB 2: REAL PHOTO CALIBRATION LOG ==================== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const out = $('log-out');
+  const ctx = out.getContext('2d');
+
+  const configs = [
+    { title: '뷰파인더 시야', en: 'VIEWFINDER', color: '#1f624c' },
+    { title: '실제 인화 결과', en: 'PRINT', color: '#b35e17' }
+  ];
+  const states = configs.map(() => ({
+    source: null, image: null, rot: 0, crop: null,
+    select: false, start: null, end: null, fit: null, filename: ''
+  }));
+
+  function fitRect(w, h, x, y, W, H) {
+    const k = Math.min(W / w, H / h);
+    return { x: x + (W - w * k) / 2, y: y + (H - h * k) / 2, w: w * k, h: h * k };
+  }
+
+  function rotated(s) {
+    const im = s.source;
+    if (!im) return null;
+    const c = document.createElement('canvas');
+    const odd = s.rot % 2 !== 0;
+    c.width = odd ? im.height : im.width;
+    c.height = odd ? im.width : im.height;
+    const g = c.getContext('2d');
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate(s.rot * Math.PI / 2);
+    g.drawImage(im, -im.width / 2, -im.height / 2);
+    return c;
+  }
+
+  function region(s, im) {
+    return s.crop || { x: 0, y: 0, w: im.width, h: im.height };
+  }
+
+  function makeEditor(i) {
+    const cfg = configs[i];
+    const el = document.createElement('div');
+    el.className = 'editor';
+    el.innerHTML = `
+      <div class="editor-head">
+        <h3 style="margin:0;color:${cfg.color}">${cfg.title}</h3>
+        <label class="btn-file sm">사진 불러오기<input class="hidden" type="file" accept="image/*" id="log-file${i}"></label>
+      </div>
+      <div class="dropzone" id="log-drop${i}">
+        <canvas id="log-ed${i}" width="720" height="480"></canvas>
+        <div class="empty">사진을 끌어 놓거나<br>사진 불러오기를 누르세요.</div>
+      </div>
+      <div class="action-group">
+        <button id="log-rot${i}" class="sm" disabled>↻ 90° 회전</button>
+        <button id="log-crop${i}" class="sm" disabled>영역 자르기</button>
+        <button id="log-reset${i}" class="sm" disabled>원본 복원</button>
+        <button id="log-clear${i}" class="sm" disabled>삭제</button>
+      </div>
+      <div class="editor-sub" id="log-info${i}">사진 없음</div>
+    `;
+    $('log-editors').appendChild(el);
+
+    const s = states[i];
+    const cv = $('log-ed' + i);
+    const drop = $('log-drop' + i);
+
+    $('log-file' + i).addEventListener('change', e => {
+      if (e.target.files[0]) loadFile(i, e.target.files[0]);
+      e.target.value = '';
+    });
+
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('hover'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('hover'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('hover');
+      if (e.dataTransfer.files[0]) loadFile(i, e.dataTransfer.files[0]);
+    });
+
+    $('log-rot' + i).onclick = () => { s.rot = (s.rot + 1) % 4; s.crop = null; s.select = false; refresh(); };
+    $('log-reset' + i).onclick = () => { s.rot = 0; s.crop = null; s.select = false; refresh(); };
+    $('log-clear' + i).onclick = () => {
+      Object.assign(s, { source: null, image: null, rot: 0, crop: null, select: false, start: null, end: null, fit: null, filename: '' });
+      refresh();
+    };
+    $('log-crop' + i).onclick = () => { s.select = !s.select; s.start = null; s.end = null; refresh(); };
+
+    function point(e) {
+      const r = cv.getBoundingClientRect();
+      const scale = Math.min(r.width / cv.width, r.height / cv.height);
+      const ox = (r.width - cv.width * scale) / 2;
+      const oy = (r.height - cv.height * scale) / 2;
+      const f = s.fit;
+      return {
+        x: Math.max(f.x, Math.min(f.x + f.w, (e.clientX - r.left - ox) / scale)),
+        y: Math.max(f.y, Math.min(f.y + f.h, (e.clientY - r.top - oy) / scale))
+      };
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      if (!s.select || !s.fit) return;
+      e.preventDefault();
+      cv.setPointerCapture(e.pointerId);
+      s.start = point(e);
+      s.end = s.start;
+      drawEditor(i);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!s.start) return;
+      s.end = point(e);
+      drawEditor(i);
+    });
+    cv.addEventListener('pointerup', e => {
+      if (!s.start) return;
+      s.end = point(e);
+      const a = s.start, b = s.end, f = s.fit, im = s.image;
+      if (Math.abs(a.x - b.x) > 6 && Math.abs(a.y - b.y) > 6) {
+        const x = Math.round((Math.min(a.x, b.x) - f.x) * im.width / f.w);
+        const y = Math.round((Math.min(a.y, b.y) - f.y) * im.height / f.h);
+        const right = Math.round((Math.max(a.x, b.x) - f.x) * im.width / f.w);
+        const bottom = Math.round((Math.max(a.y, b.y) - f.y) * im.height / f.h);
+        s.crop = { x, y, w: Math.max(1, right - x), h: Math.max(1, bottom - y) };
+        s.select = false;
+      }
+      s.start = null;
+      s.end = null;
+      refresh();
+    });
+    cv.addEventListener('pointercancel', () => {
+      s.start = null;
+      s.end = null;
+      drawEditor(i);
+    });
+  }
+
+  async function loadFile(i, file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 4096 / Math.max(img.naturalWidth, img.naturalHeight));
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      Object.assign(states[i], { source: c, rot: 0, crop: null, select: false, start: null, end: null, filename: file.name });
+      refresh();
+    } catch {
+      alert('이미지를 읽지 못했습니다. JPG, PNG 또는 WebP 파일을 사용해 주세요.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function drawEditor(i) {
+    const s = states[i];
+    const cv = $('log-ed' + i);
+    const g = cv.getContext('2d');
+    g.clearRect(0, 0, cv.width, cv.height);
+    if (!s.image) return;
+    const im = s.image;
+    const r = s.select ? { x: 0, y: 0, w: im.width, h: im.height } : region(s, im);
+    const f = fitRect(r.w, r.h, 0, 0, cv.width, cv.height);
+    s.fit = f;
+    g.drawImage(im, r.x, r.y, r.w, r.h, f.x, f.y, f.w, f.h);
+    if (s.select && s.start && s.end) {
+      const x = Math.min(s.start.x, s.end.x);
+      const y = Math.min(s.start.y, s.end.y);
+      const w = Math.abs(s.end.x - s.start.x);
+      const h = Math.abs(s.end.y - s.start.y);
+      g.strokeStyle = '#fff';
+      g.lineWidth = 4;
+      g.strokeRect(x, y, w, h);
+      g.strokeStyle = configs[i].color;
+      g.lineWidth = 2;
+      g.setLineDash([7, 4]);
+      g.strokeRect(x, y, w, h);
+      g.setLineDash([]);
+    }
+  }
+
+  function text(t, x, y, size = 32, color = '#1d2b26', bold = false) {
+    ctx.fillStyle = color;
+    ctx.font = `${bold ? '700' : '400'} ${size}px system-ui, sans-serif`;
+    ctx.fillText(t, x, y);
+  }
+  function wrap(t, max, size = 29) {
+    ctx.font = `400 ${size}px system-ui, sans-serif`;
+    const lines = [];
+    let line = '';
+    for (const ch of t) {
+      if (ch === '\n' || ctx.measureText(line + ch).width > max) {
+        lines.push(line);
+        line = ch === '\n' ? '' : ch;
+      } else line += ch;
+    }
+    lines.push(line);
+    return lines;
+  }
+  function trunc(t, max, size) {
+    ctx.font = `400 ${size}px system-ui, sans-serif`;
+    if (ctx.measureText(t).width <= max) return t;
+    while (t.length && ctx.measureText(t + '…').width > max) t = t.slice(0, -1);
+    return t + '…';
+  }
+  function validDistance() {
+    const el = $('log-distance');
+    return el.value !== '' && el.checkValidity() && Number(el.value) > 0;
+  }
+
+  function drawOutput() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 2400, 1850);
+    ctx.fillStyle = '#1f624c';
+    ctx.fillRect(0, 0, 2400, 14);
+    text('INSTAX / CALIBRATION LOG', 70, 76, 27, '#1f624c', true);
+    text('인스탁스 시차 실측 기록', 70, 150, 56, '#1d2b26', true);
+    text(validDistance() ? `${Number($('log-distance').value)} cm` : '거리 미입력', 70, 237, 64, '#1f624c', true);
+    text('촬영 거리', 70, 277, 28, '#5d6c66');
+
+    const model = $('log-model').value.trim() || '미기록';
+    text('모델: ' + trunc(model, 1200, 31), 900, 187, 31);
+    text('모드: ' + $('log-mode').value + '    |    방향: ' + $('log-orientation').value, 900, 232, 31);
+    text('거리 기준: ' + $('log-reference').value, 900, 277, 30);
+
+    ctx.strokeStyle = '#dce3de';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(70, 313);
+    ctx.lineTo(2330, 313);
+    ctx.stroke();
+
+    for (let i = 0; i < 2; i++) {
+      const cfg = configs[i], s = states[i];
+      const x = 70 + i * 1145, y = 410, W = 1115, H = 1180;
+      ctx.fillStyle = cfg.color;
+      ctx.fillRect(x, 346, 8, 40);
+      text(cfg.title, x + 23, 380, 43, cfg.color, true);
+      text(cfg.en, x + W - 245, 380, 26, '#5d6c66', true);
+      ctx.fillStyle = '#f0f3f0';
+      ctx.fillRect(x, y, W, H);
+      if (s.image) {
+        const im = s.image, r = region(s, im), f = fitRect(r.w, r.h, x, y, W, H);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, r.x, r.y, r.w, r.h, f.x, f.y, f.w, f.h);
+        text(`${s.crop ? '수동 자르기' : '전체 이미지'} · ${r.w} × ${r.h} px${s.rot ? ' · ' + s.rot * 90 + '° 회전' : ''}`, x, 1630, 25, '#5d6c66');
+      } else {
+        text('사진 미입력', x + W / 2 - 95, y + H / 2, 36, '#86928a');
+      }
+    }
+
+    ctx.strokeStyle = '#dce3de';
+    ctx.beginPath();
+    ctx.moveTo(70, 1660);
+    ctx.lineTo(2330, 1660);
+    ctx.stroke();
+
+    text('촬영 날짜: ' + ($('log-date').value || '미기록'), 70, 1708, 30);
+    const lines = wrap('메모: ' + ($('log-notes').value.trim() || '없음'), 2260, 29);
+    lines.slice(0, 3).forEach((l, idx) => text(l, 70, 1754 + idx * 36, 29, '#46554d'));
+
+    const ready = validDistance() && states.every(s => s.source);
+    $('log-save').disabled = !ready;
+    $('log-status').textContent = ready ? '저장 준비 완료' : '거리와 사진 2장을 입력하세요.';
+  }
+
+  function refresh() {
+    states.forEach((s, i) => {
+      s.image = rotated(s);
+      $('log-drop' + i).classList.toggle('loaded', !!s.source);
+      ['log-rot', 'log-crop', 'log-reset', 'log-clear'].forEach(k => $(k + i).disabled = !s.source);
+      $('log-crop' + i).classList.toggle('active', s.select);
+      $('log-crop' + i).textContent = s.select ? '자르기 취소' : '영역 자르기';
+      $('log-ed' + i).style.cursor = s.select ? 'crosshair' : 'default';
+      $('log-info' + i).textContent = s.select
+        ? '실제 시야 테두리를 드래그하세요.'
+        : s.source
+          ? `${s.filename} · ${s.crop ? '수동 자르기 적용' : '전체 이미지'}`
+          : '사진 없음';
+      drawEditor(i);
+    });
+    drawOutput();
+  }
+
+  configs.forEach((_, i) => makeEditor(i));
+  const now = new Date();
+  $('log-date').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  document.querySelectorAll('#panel-log .fields input, #panel-log .fields select, #panel-log .fields textarea')
+    .forEach(el => el.addEventListener('input', drawOutput));
+
+  $('log-save').addEventListener('click', () => {
+    if (!validDistance() || !states.every(s => s.source)) return;
+    drawOutput();
+    out.toBlob(blob => {
+      if (!blob) {
+        $('log-status').textContent = '저장 실패: 다시 시도하세요.';
+        return;
+      }
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      const modeVal = $('log-mode').value;
+      const m = modeVal === '미기록' ? '' : `_${modeVal.replace(/[^\p{L}\p{N}]+/gu, '-')}`;
+      a.href = url;
+      a.download = `instax_${Number($('log-distance').value)}cm${m}_${$('log-date').value || 'undated'}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      $('log-status').textContent = 'PNG 다운로드 요청 완료';
+    }, 'image/png');
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
